@@ -1,0 +1,16 @@
+pandas
+numpy
+scikit-learn
+lightgbm
+nba_api
+basketball_reference_scraper
+requests
+beautifulsoup4
+lifelines
+jupyter
+tqdm
+nbainjuries
+cloudscraper
+playwright
+pro_sports_transactions
+browser_cookie3
