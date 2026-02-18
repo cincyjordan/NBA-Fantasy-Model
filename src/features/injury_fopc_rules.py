@@ -9,15 +9,22 @@ Notation (FOPC-style):
   - OffSeason(date): date falls in off-season (Jun–Sep).
   - InSeason(date): date falls in-season (Oct–May).
   - NearTrainingCamp(date): date is late summer / training camp (Aug 15 – Oct 15).
+  - PreSeasonRelevant(date): date is before season starts (Jun 1 – Oct 19) – known at draft time.
   - Surgery(notes): notes indicate a procedure/surgery.
   - Severe(notes): notes indicate season-ending or high-severity (e.g. out for season, ACL, Achilles).
   - Returned(player, after_date): player was later activated from IL after after_date.
 
-Rules (implications → probability adjustments):
-  R1. Off-season surgery near training camp → high risk of production drop, minutes cut, additional misses.
-  R2. Off-season surgery not near camp → moderate risk.
-  R3. In-season severe injury then return → moderate risk for some period.
-  R4. In-season non-severe (returned) → lower but non-zero risk.
+For pre-season fantasy prediction: only off-season/training-camp/pre-season injuries are used.
+Historical data (e.g. 2018–2023) informs rule calibration; features use events within one season
+prior to the target season (no events more than a season old).
+
+Risk scale (1–5): near-zero, low, moderate, high, without uncertainty.
+
+Key logic:
+  - Non-soft tissue: prior in-season → Level 1 (virtually zero); at/near training camp → Level 2–3 by severity.
+  - Soft tissue (ankle/knee/hamstring sprains/tears): apply severity/procedure logic.
+  - Season-ending WITHOUT procedure (e.g. hamstring): Level 3; WITH procedure depends on type.
+  - Achilles: Level 5. ACL/similar: procedure early → Level 5; Sept/Oct → Level 4.
 """
 
 import re
@@ -48,6 +55,17 @@ MAJOR_PROCEDURE_KEYWORDS = [
     "surgery to repair", "surgery on", "arthroscopic surgery",
 ]
 SURGERY_KEYWORDS = ["surgery", "arthroscopic", "repair"]
+
+# Risk scale 0–5: none, near-zero, low, moderate, high, without uncertainty (certain)
+# P_* values per level: (production_drop, minutes_cut, extra_miss)
+RISK_LEVEL_PROBS = {
+    0: (0.0, 0.0, 0.0),      # no risk: prior in-season severe, no procedure, returned
+    1: (0.05, 0.08, 0.10),   # near-zero
+    2: (0.18, 0.22, 0.25),   # low
+    3: (0.42, 0.48, 0.52),   # moderate
+    4: (0.68, 0.72, 0.75),   # high
+    5: (0.92, 0.95, 0.96),   # without uncertainty (Achilles, early ACL, etc.)
+}
 
 
 def _parse_date(s: str) -> datetime | None:
@@ -94,6 +112,20 @@ def NearTrainingCamp(date: datetime | pd.Timestamp) -> bool:
     return False
 
 
+# Pre-season window: known before season opener (~Oct 20). NBA season typically starts mid-Oct.
+PRE_SEASON_END_DAY = 19
+
+
+def PreSeasonRelevant(date: datetime | pd.Timestamp) -> bool:
+    """FOPC: PreSeasonRelevant(d) ≡ d is before season starts (Jun 1 – Oct 19)."""
+    m, day = _month_day(date)
+    if m in {6, 7, 8, 9}:
+        return True
+    if m == 10:
+        return day <= PRE_SEASON_END_DAY
+    return False
+
+
 def Surgery(notes: str) -> bool:
     """FOPC: Surgery(n) ≡ n mentions surgery/procedure."""
     if not notes or not isinstance(notes, str):
@@ -110,6 +142,36 @@ def Severe(notes: str) -> bool:
     if any(p in n for p in SEASON_ENDING_PHRASES):
         return True
     return any(k in n for k in MAJOR_PROCEDURE_KEYWORDS)
+
+
+def Achilles(notes: str) -> bool:
+    """Notes mention Achilles (one of the most severe sports injuries)."""
+    if not notes or not isinstance(notes, str):
+        return False
+    return "achilles" in notes.lower()
+
+
+def ACL_or_similar(notes: str) -> bool:
+    """Notes mention ACL, patellar tendon, torn meniscus (9–12 month recovery)."""
+    if not notes or not isinstance(notes, str):
+        return False
+    n = notes.lower()
+    return any(k in n for k in ["acl", "patellar tendon", "torn meniscus"])
+
+
+def NonSoftTissue(notes: str) -> bool:
+    """
+    Notes indicate non-soft tissue: fractures, shin/bone injuries.
+    These (fractures, shin) typically heal fully and should not affect the next season.
+    Low risk even if season-ending or procedure.
+    """
+    if not notes or not isinstance(notes, str):
+        return False
+    n = notes.lower()
+    return any(k in n for k in [
+        "fracture", "fractured", "broken", "shin",
+        "tibia", "fibula",
+    ])
 
 
 def PlacedOnIL(notes: str) -> bool:
@@ -245,16 +307,20 @@ def add_player_ids_to_facts(facts_df: pd.DataFrame, mapping_df: pd.DataFrame) ->
 # FOPC rules → probability outputs for ML
 # ---------------------------------------------------------------------------
 
-def rule_probabilities(row: pd.Series) -> tuple[float, float, float]:
+def rule_probabilities(row: pd.Series) -> tuple[float, float, float, int]:
     """
-    Apply FOPC rules to one injury fact; return (P_production_drop, P_minutes_cut, P_extra_miss).
+    Apply FOPC rules; return (P_production_drop, P_minutes_cut, P_extra_miss, risk_level 1–5).
 
-    Rule semantics:
-      R1: OffSeason ∧ NearTrainingCamp ∧ Surgery → high risk (all three).
-      R2: OffSeason ∧ Surgery ∧ ¬NearTrainingCamp → moderate risk.
-      R3: InSeason ∧ Severe ∧ Returned → moderate risk (post-return period).
-      R4: InSeason ∧ ¬Severe ∧ Returned → low risk.
-      R5: InSeason ∧ Severe ∧ ¬Returned → high risk (still out).
+    Risk scale: 1=near-zero, 2=low, 3=moderate, 4=high, 5=without uncertainty.
+
+    Key logic:
+      - Season-ending WITHOUT procedure (e.g. hamstring "out for season"): Level 3 (moderate),
+        NOT same as procedure.
+      - Achilles (any procedure): Level 5 (most severe sports injury).
+      - ACL/similar procedure early in prior season (Jan–Aug): Level 5 (9–12 month recovery,
+        9 months from Jan = Oct = season start).
+      - ACL/similar procedure Sept/Oct: Level 4 (slightly less – 9 months = June/July,
+        further along by season start).
     """
     off = row.get("off_season", False)
     inc = row.get("in_season", False)
@@ -262,102 +328,172 @@ def rule_probabilities(row: pd.Series) -> tuple[float, float, float]:
     surgery = row.get("has_surgery", False)
     severe = row.get("severe", False)
     returned = row.get("returned", False)
+    notes = row.get("notes", "") or ""
+    date = row.get("date")
+    month = pd.to_datetime(date).month if date is not None else 0
+    achilles = Achilles(notes)
+    acl_or_similar = ACL_or_similar(notes)
+    non_soft_tissue = NonSoftTissue(notes)
 
-    # Default: no adjustment
-    p_prod, p_min, p_miss = 0.0, 0.0, 0.0
+    # Non-soft tissue: prior in-season → virtually zero; at/near training camp → low-moderate by severity
+    if non_soft_tissue:
+        if inc:
+            level = 1  # incurred in prior season: heals fully, no carryover
+        else:
+            # pre-season / training camp: low if mild, moderate if severe or procedure
+            level = 3 if (severe or surgery) else 2
+        probs = RISK_LEVEL_PROBS[level]
+        return (float(probs[0]), float(probs[1]), float(probs[2]), level)
+
+    level = 1  # default near-zero
 
     if off and near_camp and surgery:
-        # R1: Off-season surgery near camp
-        p_prod, p_min, p_miss = 0.75, 0.80, 0.70
+        if achilles:
+            level = 5  # Achilles: most severe sports injury
+        elif acl_or_similar:
+            # Sept/Oct procedure: 9 months = June/July next year, slightly less effect on next season
+            # Aug procedure: 9 months = May, still high impact
+            level = 4 if month in {9, 10} else 5
+        else:
+            level = 4
     elif off and surgery and not near_camp:
-        # R2: Off-season surgery, not near camp
-        p_prod, p_min, p_miss = 0.50, 0.55, 0.45
+        level = 3
     elif off and not surgery and near_camp:
-        # Off-season injury (no surgery) near camp
-        p_prod, p_min, p_miss = 0.45, 0.50, 0.50
+        level = 3
     elif inc and severe and returned:
-        # R3: In-season severe, later returned
-        p_prod, p_min, p_miss = 0.55, 0.60, 0.55
+        if surgery:
+            level = 4 if achilles else 4
+        else:
+            # Prior in-season severe, no procedure, returned: healed, no carryover; risk = 0
+            # (e.g. Tyler Herro Jan Achilles; no new injury news at/near training camp/October)
+            level = 0
     elif inc and severe and not returned:
-        # R5: In-season severe, not yet returned (or out for season)
-        p_prod, p_min, p_miss = 0.90, 0.95, 0.95
+        # Season-ending WITHOUT procedure: moderate (e.g. Zion hamstring) – not same as procedure
+        if not surgery:
+            level = 3
+        else:
+            if achilles:
+                level = 5  # Achilles: most severe, always certain impact
+            elif acl_or_similar:
+                # ACL ~9–12 month recovery. Procedure early (Jan–May): 9 mo = Oct–Feb → bad for next season (5).
+                # Procedure late prior season (Oct–Nov): 9 mo = July–Aug → slightly less (4).
+                level = 4 if month in {10, 11} else 5
+            else:
+                level = 4
     elif inc and not severe and returned:
-        # R4: In-season mild, returned
-        p_prod, p_min, p_miss = 0.25, 0.30, 0.35
+        level = 1
     elif inc and not severe and not returned:
-        # In-season mild, not returned (recent or DTD)
-        p_prod, p_min, p_miss = 0.40, 0.45, 0.60
+        level = 2
 
-    return (float(p_prod), float(p_min), float(p_miss))
+    probs = RISK_LEVEL_PROBS[level]
+    return (float(probs[0]), float(probs[1]), float(probs[2]), level)
 
 
 def add_rule_probabilities_to_facts(facts_df: pd.DataFrame) -> pd.DataFrame:
-    """Add columns P_production_drop, P_minutes_cut, P_extra_miss to the facts dataframe."""
+    """Add P_production_drop, P_minutes_cut, P_extra_miss, risk_level (1–5) to facts."""
     probs = facts_df.apply(rule_probabilities, axis=1)
     facts_df = facts_df.copy()
     facts_df["P_production_drop"] = [p[0] for p in probs]
     facts_df["P_minutes_cut"] = [p[1] for p in probs]
     facts_df["P_extra_miss"] = [p[2] for p in probs]
+    facts_df["risk_level"] = [p[3] for p in probs]
     return facts_df
 
 
 # ---------------------------------------------------------------------------
-# Aggregate per player (or player-season) for ML features
+# Filters for full-season pre-season prediction
+# ---------------------------------------------------------------------------
+
+def filter_for_preseason_prediction(
+    facts_df: pd.DataFrame,
+    target_season_end_year: int,
+) -> pd.DataFrame:
+    """
+    Keep only events that may affect the upcoming season, within one season prior.
+
+    Includes:
+      1. Pre-season events (Jun 1 – Oct 19): off-season, training camp, pre-season.
+         Known before season starts. Window: year == target_season_end_year.
+      2. Prior in-season severe/surgery events: ACL, Achilles, surgery, etc. These
+         can affect the next season. Mild injuries (e.g. ankle sprain) are excluded
+         unless re-aggravated or surgically treated in pre-season.
+         Window: prior season = Oct (Y-1) through May Y.
+
+    Excludes:
+      - Mild in-season injuries (e.g. ankle sprain with no procedure).
+      - Events more than one season old.
+    """
+    dt = pd.to_datetime(facts_df["date"])
+    year, month = dt.dt.year, dt.dt.month
+    pre_season = facts_df["date"].apply(PreSeasonRelevant)
+    in_season = facts_df["in_season"]
+    severe_or_surgery = facts_df["severe"] | facts_df["has_surgery"]
+
+    Y = target_season_end_year
+    # Pre-season window: Jun 1 – Oct 19 of target year (off-season before that season)
+    pre_season_window = (year == Y) & pre_season
+    # Prior in-season window: Oct (Y-1) – May Y (only severe/surgery)
+    prior_inseason = (
+        ((year == Y - 1) & (month >= 10)) | ((year == Y) & (month <= 5))
+    ) & in_season & severe_or_surgery
+
+    mask = pre_season_window | prior_inseason
+    return facts_df[mask].copy()
+
+
+# ---------------------------------------------------------------------------
+# Aggregate per player for ML features (single output file)
 # ---------------------------------------------------------------------------
 
 def build_injury_rule_features(
     csv_path: str | Path,
-    as_of_date: datetime | str | None = None,
-    group_by_player_only: bool = True,
+    target_season_end_year: int,
+    processed_dir: str | Path | None = None,
 ) -> pd.DataFrame:
     """
-    Load injury CSV, apply FOPC rules, and aggregate per player (or player-season).
+    Load injury CSV, filter to pre-season-relevant events within one season prior,
+    apply FOPC rules, and aggregate per player. Outputs a single player-level file.
 
-    Returns a dataframe with one row per player (or per player-season) and columns:
-      - player (and optionally season)
-      - max_P_production_drop, max_P_minutes_cut, max_P_extra_miss (worst case in window)
-      - mean_P_* (average over events)
-      - n_injury_events, n_offseason_surgery_near_camp, n_inseason_severe_returned, etc.
+    Returns a dataframe (one row per player) with columns:
+      - player, PLAYER_ID (if processed_dir provided for game_level_dataset mapping)
+      - max_P_production_drop, max_P_minutes_cut, max_P_extra_miss
+      - mean_P_*, n_injury_events, n_offseason_surgery_near_camp
 
-    as_of_date: only consider events on or before this date (for backtesting).
+    target_season_end_year: e.g. 2023 for 2023-24; only events from that year's
+      off-season/pre-season (Jun 1 – Oct 19) are used. Injuries older than one
+      season are excluded.
+    processed_dir: if provided, adds PLAYER_ID via game_level_dataset_*.csv mapping.
     """
     facts = load_injury_facts(csv_path)
+    facts = filter_for_preseason_prediction(facts, target_season_end_year)
     facts = add_rule_probabilities_to_facts(facts)
 
-    if as_of_date is not None:
-        d = pd.to_datetime(as_of_date)
-        facts = facts[facts["date"] <= d]
+    # Exclude Level 0 events (prior in-season severe, no procedure, returned – no carryover)
+    # Players whose only qualifying injuries are Level 0 won't appear in the output.
+    facts = facts[facts["risk_level"] > 0].copy()
 
-    facts["season"] = facts["date"].dt.year + (facts["date"].dt.month >= 10).astype(int)
+    if processed_dir is not None:
+        mapping = build_player_id_mapping(processed_dir)
+        facts = add_player_ids_to_facts(facts, mapping)
 
     facts["_offseason_surgery_near_camp"] = (
         facts["off_season"] & facts["near_training_camp"] & facts["has_surgery"]
     ).astype(int)
 
-    if group_by_player_only:
-        agg = facts.groupby("player").agg(
-            max_P_production_drop=("P_production_drop", "max"),
-            max_P_minutes_cut=("P_minutes_cut", "max"),
-            max_P_extra_miss=("P_extra_miss", "max"),
-            mean_P_production_drop=("P_production_drop", "mean"),
-            mean_P_minutes_cut=("P_minutes_cut", "mean"),
-            mean_P_extra_miss=("P_extra_miss", "mean"),
-            n_injury_events=("date", "count"),
-            n_offseason_surgery_near_camp=("_offseason_surgery_near_camp", "sum"),
-        ).reset_index()
-        return agg
-
-    # Per player-season
-    agg = facts.groupby(["player", "season"]).agg(
+    agg_spec = dict(
         max_P_production_drop=("P_production_drop", "max"),
         max_P_minutes_cut=("P_minutes_cut", "max"),
         max_P_extra_miss=("P_extra_miss", "max"),
+        max_risk_level=("risk_level", "max"),
         mean_P_production_drop=("P_production_drop", "mean"),
         mean_P_minutes_cut=("P_minutes_cut", "mean"),
         mean_P_extra_miss=("P_extra_miss", "mean"),
         n_injury_events=("date", "count"),
         n_offseason_surgery_near_camp=("_offseason_surgery_near_camp", "sum"),
-    ).reset_index()
+    )
+    if "PLAYER_ID" in facts.columns:
+        agg_spec["PLAYER_ID"] = ("PLAYER_ID", "first")
+    agg = facts.groupby("player").agg(**agg_spec).reset_index()
     return agg
 
 
@@ -367,16 +503,19 @@ def build_injury_rule_features(
 
 if __name__ == "__main__":
     import sys
-    default_csv = Path(__file__).resolve().parents[2] / "nba_injuries_2018_2023.csv"
-    csv_path = sys.argv[1] if len(sys.argv) > 1 else default_csv
-    facts = load_injury_facts(csv_path)
-    facts = add_rule_probabilities_to_facts(facts)
-    features = build_injury_rule_features(csv_path, group_by_player_only=True)
-    out_dir = Path(csv_path).parent
-    facts_out = out_dir / "injury_facts_with_fopc_probabilities.csv"
-    features_out = out_dir / "injury_fopc_features_by_player.csv"
-    facts.to_csv(facts_out, index=False)
-    features.to_csv(features_out, index=False)
-    print("FOPC rule outputs saved to:")
-    print(f"  {facts_out}")
-    print(f"  {features_out}")
+    root = Path(__file__).resolve().parents[2]
+    default_csv = root / "nba_injuries_2018_2023.csv"
+    processed_dir = root / "data" / "processed"
+    csv_path = Path(sys.argv[1]) if len(sys.argv) > 1 else default_csv
+    target_year = int(sys.argv[2]) if len(sys.argv) > 2 else 2023
+    features = build_injury_rule_features(
+        csv_path,
+        target_season_end_year=target_year,
+        processed_dir=processed_dir if processed_dir.exists() else None,
+    )
+    out_path = root / "data" / "processed" / "injury_fopc_features_by_player.csv"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    features.to_csv(out_path, index=False)
+    print("Saved injury_fopc_features_by_player.csv to:")
+    print(f"  {out_path}")
+    print(f"  (pre-season + prior-season severe/surgery, target {target_year}-{target_year + 1})")
