@@ -1,8 +1,8 @@
 """
 First-order predicate calculus (FOPC) rules for injury impact on production, minutes, and missed games.
 
-Predicates and rules are implemented so an ML model can use their outputs as features or
-soft constraints. All rules produce probabilities (or multiplicative factors) in [0, 1] or [0, ∞).
+Predicates and rules are implemented so an ML model can use their outputs as features.
+Rule outputs are signed deltas (production/minutes cuts are negative; extra_miss is positive).
 
 Notation (FOPC-style):
   - PlacedOnIL(player, date, team, notes): player was placed on IL on date with notes.
@@ -56,15 +56,16 @@ MAJOR_PROCEDURE_KEYWORDS = [
 ]
 SURGERY_KEYWORDS = ["surgery", "arthroscopic", "repair"]
 
-# Risk scale 0–5: none, near-zero, low, moderate, high, without uncertainty (certain)
-# P_* values per level: (production_drop, minutes_cut, extra_miss)
-RISK_LEVEL_PROBS = {
-    0: (0.0, 0.0, 0.0),      # no risk: prior in-season severe, no procedure, returned
-    1: (0.05, 0.08, 0.10),   # near-zero
-    2: (0.18, 0.22, 0.25),   # low
-    3: (0.42, 0.48, 0.52),   # moderate
-    4: (0.68, 0.72, 0.75),   # high
-    5: (0.92, 0.95, 0.96),   # without uncertainty (Achilles, early ACL, etc.)
+# Risk scale 0–5: canonical signed deltas (production/minutes negative = headwind; extra_miss positive).
+NON_SOFT_TISSUE_FULL_HEAL_MIN_DAYS = 120
+
+RISK_LEVEL_DELTAS = {
+    0: (0.0, 0.0, 0.0),
+    1: (-0.05, -0.08, 0.10),
+    2: (-0.18, -0.22, 0.25),
+    3: (-0.42, -0.48, 0.52),
+    4: (-0.68, -0.72, 0.75),
+    5: (-0.92, -0.95, 0.96),
 }
 
 
@@ -114,6 +115,11 @@ def NearTrainingCamp(date: datetime | pd.Timestamp) -> bool:
 
 # Pre-season window: known before season opener (~Oct 20). NBA season typically starts mid-Oct.
 PRE_SEASON_END_DAY = 19
+
+
+def preseason_prediction_reference_ts(target_season_end_year: int) -> pd.Timestamp:
+    """Draft-time cutoff for preseason features: Oct PRE_SEASON_END_DAY of ``target_season_end_year``."""
+    return pd.Timestamp(year=int(target_season_end_year), month=10, day=PRE_SEASON_END_DAY)
 
 
 def PreSeasonRelevant(date: datetime | pd.Timestamp) -> bool:
@@ -222,19 +228,54 @@ def load_injury_facts(csv_path: str | Path) -> pd.DataFrame:
     placed["has_surgery"] = placed["notes"].apply(Surgery)
     placed["severe"] = placed["notes"].apply(Severe)
 
-    # Did this player later get activated? (same player, team; any activation date > this placement date)
     activations = df[df["Notes"].fillna("").str.contains("activated from IL", case=False, na=False)].copy()
     activations["player"] = activations["Acquired"].map(_normalize_player_name)
     activations["act_date"] = pd.to_datetime(activations["Date"])
     activations = activations.rename(columns={"Team": "team"})[["player", "team", "act_date"]]
-    placed["_idx"] = np.arange(len(placed))
-    merged = placed.merge(activations, on=["player", "team"], how="left")
-    merged["returned"] = merged["act_date"] > merged["date"]
-    returned_by_idx = merged.groupby("_idx")["returned"].any()
-    placed["returned"] = placed["_idx"].map(returned_by_idx).fillna(False).astype(bool)
-    placed = placed.drop(columns=["_idx"], errors="ignore")
 
-    return placed[["player", "team", "date", "notes", "off_season", "in_season", "near_training_camp", "has_surgery", "severe", "returned"]]
+    days_missed: list[float | None] = []
+    games_missed: list[float | None] = []
+    activation_found: list[bool] = []
+    for _, row in placed.iterrows():
+        p, t, d0 = row["player"], row["team"], row["date"]
+        sub = activations[
+            (activations["player"] == p)
+            & (activations["team"] == t)
+            & (activations["act_date"] > d0)
+        ]
+        if sub.empty:
+            days_missed.append(None)
+            games_missed.append(None)
+            activation_found.append(False)
+        else:
+            act_date = sub["act_date"].min()
+            dm = int((pd.Timestamp(act_date) - pd.Timestamp(d0)).days)
+            days_missed.append(float(dm))
+            games_missed.append(float(round(dm / 3.5)))
+            activation_found.append(True)
+
+    placed["days_missed"] = days_missed
+    placed["games_missed"] = games_missed
+    placed["activation_found"] = activation_found
+    placed["returned"] = placed["activation_found"]
+
+    return placed[
+        [
+            "player",
+            "team",
+            "date",
+            "notes",
+            "off_season",
+            "in_season",
+            "near_training_camp",
+            "has_surgery",
+            "severe",
+            "returned",
+            "days_missed",
+            "games_missed",
+            "activation_found",
+        ]
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -309,9 +350,8 @@ def add_player_ids_to_facts(facts_df: pd.DataFrame, mapping_df: pd.DataFrame) ->
 
 def rule_probabilities(row: pd.Series) -> tuple[float, float, float, int]:
     """
-    Apply FOPC rules; return (P_production_drop, P_minutes_cut, P_extra_miss, risk_level 1–5).
-
-    Risk scale: 1=near-zero, 2=low, 3=moderate, 4=high, 5=without uncertainty.
+    Apply FOPC rules; return (production_delta, minutes_delta, extra_miss, risk_level 0–5).
+    Deltas are signed; extra_miss is a positive availability-penalty term.
 
     Key logic:
       - Season-ending WITHOUT procedure (e.g. hamstring "out for season"): Level 3 (moderate),
@@ -335,15 +375,23 @@ def rule_probabilities(row: pd.Series) -> tuple[float, float, float, int]:
     acl_or_similar = ACL_or_similar(notes)
     non_soft_tissue = NonSoftTissue(notes)
 
-    # Non-soft tissue: prior in-season → virtually zero; at/near training camp → low-moderate by severity
+    # Non-soft tissue (bone/shin/fracture): after enough calendar time before the Oct draft cutoff,
+    # no fantasy carryover (even with surgery mentions in text).
     if non_soft_tissue:
+        elapsed = row.get("_days_from_injury_event_to_ps_ref")
+        if elapsed is not None and pd.notna(elapsed):
+            try:
+                if float(elapsed) >= float(NON_SOFT_TISSUE_FULL_HEAL_MIN_DAYS):
+                    return (0.0, 0.0, 0.0, 0)
+            except (TypeError, ValueError):
+                pass
+        # Still-recent NST (typically current-year summer / camp only; prior Oct–May NST clears via rule above).
         if inc:
-            level = 1  # incurred in prior season: heals fully, no carryover
+            level = 1  # unreachable for normal calendars once filtered, kept as fallback
         else:
-            # pre-season / training camp: low if mild, moderate if severe or procedure
             level = 3 if (severe or surgery) else 2
-        probs = RISK_LEVEL_PROBS[level]
-        return (float(probs[0]), float(probs[1]), float(probs[2]), level)
+        dlt = RISK_LEVEL_DELTAS[level]
+        return (float(dlt[0]), float(dlt[1]), float(dlt[2]), level)
 
     level = 1  # default near-zero
 
@@ -385,19 +433,26 @@ def rule_probabilities(row: pd.Series) -> tuple[float, float, float, int]:
     elif inc and not severe and not returned:
         level = 2
 
-    probs = RISK_LEVEL_PROBS[level]
-    return (float(probs[0]), float(probs[1]), float(probs[2]), level)
+    dlt = RISK_LEVEL_DELTAS[level]
+    return (float(dlt[0]), float(dlt[1]), float(dlt[2]), level)
 
 
-def add_rule_probabilities_to_facts(facts_df: pd.DataFrame) -> pd.DataFrame:
-    """Add P_production_drop, P_minutes_cut, P_extra_miss, risk_level (1–5) to facts."""
-    probs = facts_df.apply(rule_probabilities, axis=1)
+def add_rule_probabilities_to_facts(
+    facts_df: pd.DataFrame,
+    target_season_end_year: int,
+) -> pd.DataFrame:
+    """Add production_delta, minutes_delta, extra_miss, risk_level (0–5) to facts."""
     facts_df = facts_df.copy()
-    facts_df["P_production_drop"] = [p[0] for p in probs]
-    facts_df["P_minutes_cut"] = [p[1] for p in probs]
-    facts_df["P_extra_miss"] = [p[2] for p in probs]
+    ref = preseason_prediction_reference_ts(target_season_end_year)
+    ev = pd.to_datetime(facts_df["date"])
+    facts_df["_days_from_injury_event_to_ps_ref"] = (ref - ev).dt.days.astype(float)
+
+    probs = facts_df.apply(rule_probabilities, axis=1)
+    facts_df["production_delta"] = [p[0] for p in probs]
+    facts_df["minutes_delta"] = [p[1] for p in probs]
+    facts_df["extra_miss"] = [p[2] for p in probs]
     facts_df["risk_level"] = [p[3] for p in probs]
-    return facts_df
+    return facts_df.drop(columns=["_days_from_injury_event_to_ps_ref"], errors="ignore")
 
 
 # ---------------------------------------------------------------------------
@@ -454,10 +509,11 @@ def build_injury_rule_features(
     Load injury CSV, filter to pre-season-relevant events within one season prior,
     apply FOPC rules, and aggregate per player. Outputs a single player-level file.
 
-    Returns a dataframe (one row per player) with columns:
-      - player, PLAYER_ID (if processed_dir provided for game_level_dataset mapping)
-      - max_P_production_drop, max_P_minutes_cut, max_P_extra_miss
-      - mean_P_*, n_injury_events, n_offseason_surgery_near_camp
+    Returns a dataframe (one row per player) with columns including:
+      - PLAYER_ID, season
+      - injury_production_delta, injury_minutes_delta, injury_extra_miss (means over qualifying events)
+      - max_risk_level, n_injury_events, n_offseason_surgery_near_camp
+      - days_missed_*, games_missed_*, activation_found_rate
 
     target_season_end_year: e.g. 2023 for 2023-24; only events from that year's
       off-season/pre-season (Jun 1 – Oct 19) are used. Injuries older than one
@@ -466,7 +522,7 @@ def build_injury_rule_features(
     """
     facts = load_injury_facts(csv_path)
     facts = filter_for_preseason_prediction(facts, target_season_end_year)
-    facts = add_rule_probabilities_to_facts(facts)
+    facts = add_rule_probabilities_to_facts(facts, target_season_end_year)
 
     # Exclude Level 0 events (prior in-season severe, no procedure, returned – no carryover)
     # Players whose only qualifying injuries are Level 0 won't appear in the output.
@@ -480,20 +536,28 @@ def build_injury_rule_features(
         facts["off_season"] & facts["near_training_camp"] & facts["has_surgery"]
     ).astype(int)
 
+    facts = facts.dropna(subset=["PLAYER_ID"]).copy()
+    facts["PLAYER_ID"] = pd.to_numeric(facts["PLAYER_ID"], errors="coerce").astype(int)
+
     agg_spec = dict(
-        max_P_production_drop=("P_production_drop", "max"),
-        max_P_minutes_cut=("P_minutes_cut", "max"),
-        max_P_extra_miss=("P_extra_miss", "max"),
+        injury_production_delta=("production_delta", "mean"),
+        injury_minutes_delta=("minutes_delta", "mean"),
+        injury_extra_miss=("extra_miss", "mean"),
         max_risk_level=("risk_level", "max"),
-        mean_P_production_drop=("P_production_drop", "mean"),
-        mean_P_minutes_cut=("P_minutes_cut", "mean"),
-        mean_P_extra_miss=("P_extra_miss", "mean"),
         n_injury_events=("date", "count"),
         n_offseason_surgery_near_camp=("_offseason_surgery_near_camp", "sum"),
+        days_missed_total=("days_missed", "sum"),
+        days_missed_max=("days_missed", "max"),
+        games_missed_total=("games_missed", "sum"),
+        games_missed_max=("games_missed", "max"),
+        activation_found_rate=("activation_found", "mean"),
     )
-    if "PLAYER_ID" in facts.columns:
-        agg_spec["PLAYER_ID"] = ("PLAYER_ID", "first")
-    agg = facts.groupby("player").agg(**agg_spec).reset_index()
+
+    agg = facts.groupby("PLAYER_ID", as_index=False).agg(**agg_spec)
+    agg["season"] = int(target_season_end_year)
+
+    _dur = ["days_missed_total", "days_missed_max", "games_missed_total", "games_missed_max"]
+    agg[_dur] = agg[_dur].fillna(0.0)
     return agg
 
 
@@ -513,9 +577,8 @@ if __name__ == "__main__":
         target_season_end_year=target_year,
         processed_dir=processed_dir if processed_dir.exists() else None,
     )
-    out_path = root / "data" / "processed" / "injury_fopc_features_by_player.csv"
+    out_path = root / "data" / "processed" / f"injury_fopc_features_{target_year}.csv"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     features.to_csv(out_path, index=False)
-    print("Saved injury_fopc_features_by_player.csv to:")
-    print(f"  {out_path}")
+    print(f"Saved: {out_path}")
     print(f"  (pre-season + prior-season severe/surgery, target {target_year}-{target_year + 1})")

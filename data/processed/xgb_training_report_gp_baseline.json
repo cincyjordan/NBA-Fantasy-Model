@@ -1,0 +1,58 @@
+{
+  "n_training_rows": 797,
+  "n_features": 8,
+  "feature_cols": [
+    "games_played_prior",
+    "minutes_per_game_prior",
+    "fantasy_pts_per_minute_prior",
+    "mean_P_production_drop",
+    "mean_P_minutes_cut",
+    "mean_P_extra_miss",
+    "fopc_age_role_production_drop",
+    "fopc_age_role_minutes_cut"
+  ],
+  "games_played_head": "direct_regression",
+  "in_sample": {
+    "games_played": {
+      "r2": 0.8127961754798889,
+      "mae": 5.289953231811523,
+      "rmse": 6.929179107355116
+    },
+    "minutes_per_game": {
+      "r2": 0.9384050447853441,
+      "mae": 1.429692202052877,
+      "rmse": 1.8554347002029976
+    },
+    "fantasy_pts_per_minute": {
+      "r2": 0.9597003031603265,
+      "mae": 0.037935908209325166,
+      "rmse": 0.04892377081855208
+    }
+  },
+  "cv_5fold": {
+    "games_played": {
+      "cv_mae_mean": 12.913969230651855,
+      "cv_mae_std": 0.26768800911311197,
+      "cv_r2_mean": -0.13808605670928956,
+      "cv_r2_std": 0.053749461298720914
+    },
+    "minutes_per_game": {
+      "cv_mae_mean": 3.7148545614712702,
+      "cv_mae_std": 0.24284749266680156,
+      "cv_r2_mean": 0.5673195748164451,
+      "cv_r2_std": 0.05798989825557713
+    },
+    "fantasy_pts_per_minute": {
+      "cv_mae_mean": 0.09632451984118122,
+      "cv_mae_std": 0.006296882532784854,
+      "cv_r2_mean": 0.7328314324875873,
+      "cv_r2_std": 0.045568374548576845
+    }
+  },
+  "rf_prediction_comparison_2024": {
+    "games_played_corr_xgb_rf": 0.7575306590973363,
+    "minutes_per_game_corr_xgb_rf": 0.9565652549938233,
+    "fantasy_pts_per_minute_corr_xgb_rf": 0.966578478500476
+  },
+  "predictions_file": "C:\\Users\\cincy\\Documents\\nba_fantasy_model\\data\\processed\\xgb_model_predictions_2024.csv"
+}

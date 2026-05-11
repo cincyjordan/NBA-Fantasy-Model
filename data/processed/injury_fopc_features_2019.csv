@@ -1,0 +1,8 @@
+PLAYER_ID,injury_production_delta,injury_minutes_delta,injury_extra_miss,max_risk_level,n_injury_events,n_offseason_surgery_near_camp,days_missed_total,days_missed_max,games_missed_total,games_missed_max,activation_found_rate,season
+201142,-0.05,-0.08,0.1,1,1,0,0.0,0.0,0.0,0.0,0.0,2019
+203501,-0.05,-0.08,0.1,1,1,0,291.0,291.0,83.0,83.0,1.0,2019
+1626172,-0.18,-0.22,0.25,2,1,0,2.0,2.0,1.0,1.0,1.0,2019
+1627739,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2019
+1627742,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2019
+1628366,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2019
+1628404,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2019

@@ -1,0 +1,5 @@
+variant,n_features,n_eval_players,rank_mae
+plus_age_role,7,284,60.03521126760563
+core_priors_only,3,284,60.04225352112676
+plus_injury_fopc,10,284,60.15845070422535
+full_fopc,14,284,60.24647887323944

@@ -1,6 +1,7 @@
 pandas
 numpy
 scikit-learn
+xgboost
 lightgbm
 nba_api
 basketball_reference_scraper
