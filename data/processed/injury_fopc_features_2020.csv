@@ -1,50 +1,46 @@
-PLAYER_ID,injury_production_delta,injury_minutes_delta,injury_extra_miss,max_risk_level,n_injury_events,n_offseason_surgery_near_camp,days_missed_total,days_missed_max,games_missed_total,games_missed_max,activation_found_rate,season
-2544,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,2020
-101108,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,2020
-200768,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,2020
-201566,-0.05,-0.08,0.1,1,2,0,21.0,16.0,6.0,5.0,1.0,2020
-201569,-0.36500000000000005,-0.39999999999999997,0.425,4,2,0,59.0,47.0,16.0,13.0,1.0,2020
-201950,-0.05,-0.08,0.1,1,1,0,0.0,0.0,0.0,0.0,0.0,2020
-203076,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,2020
-203081,-0.42,-0.48,0.52,3,1,0,165.0,165.0,47.0,47.0,1.0,2020
-203471,-0.05,-0.08,0.1,1,1,0,12.0,12.0,3.0,3.0,1.0,2020
-203482,-0.42,-0.48,0.52,3,1,0,2.0,2.0,1.0,1.0,1.0,2020
-203484,-0.05,-0.08,0.1,1,1,0,9.0,9.0,3.0,3.0,1.0,2020
-203497,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,2020
-203500,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,2020
-203507,-0.05,-0.08,0.1,1,1,0,1.0,1.0,0.0,0.0,1.0,2020
-203914,-0.05,-0.08,0.1,1,1,0,30.0,30.0,9.0,9.0,1.0,2020
-203924,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,2020
-203926,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,2020
-203932,-0.05,-0.08,0.1,1,1,0,216.0,216.0,62.0,62.0,1.0,2020
-203954,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,2020
-1626145,-0.05,-0.08,0.1,1,1,0,511.0,511.0,146.0,146.0,1.0,2020
-1626157,-0.05,-0.08,0.1,1,1,0,332.0,332.0,95.0,95.0,1.0,2020
-1626162,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2020
-1626167,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,2020
-1626192,-0.05,-0.08,0.1,1,1,0,4.0,4.0,1.0,1.0,1.0,2020
-1626220,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,2020
-1627734,-0.05,-0.08,0.1,1,1,0,252.0,252.0,72.0,72.0,1.0,2020
-1627739,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2020
-1627747,-0.05,-0.08,0.1,1,1,0,53.0,53.0,15.0,15.0,1.0,2020
-1627750,-0.05,-0.08,0.1,1,1,0,7.0,7.0,2.0,2.0,1.0,2020
-1627780,-0.05,-0.08,0.1,1,1,0,0.0,0.0,0.0,0.0,0.0,2020
-1627827,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,2020
-1627832,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,2020
-1627936,-0.05,-0.08,0.1,1,2,0,8.0,6.0,3.0,2.0,1.0,2020
-1628368,-0.05,-0.08,0.1,1,1,0,503.0,503.0,144.0,144.0,1.0,2020
-1628369,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,2020
-1628371,-0.05,-0.08,0.1,1,1,0,902.0,902.0,258.0,258.0,1.0,2020
-1628378,-0.05,-0.08,0.1,1,2,0,4.0,2.0,2.0,1.0,1.0,2020
-1628379,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2020
-1628380,-0.68,-0.72,0.75,4,1,0,270.0,270.0,77.0,77.0,1.0,2020
-1628436,-0.68,-0.72,0.75,4,1,0,9.0,9.0,3.0,3.0,1.0,2020
-1628978,-0.05,-0.08,0.1,1,1,0,1.0,1.0,0.0,0.0,1.0,2020
-1628983,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,2020
-1628991,-0.05,-0.08,0.1,1,1,0,259.0,259.0,74.0,74.0,1.0,2020
-1629013,-0.05,-0.08,0.1,1,1,0,6.0,6.0,2.0,2.0,1.0,2020
-1629216,-0.14250000000000002,-0.18,0.20500000000000002,3,4,0,140.0,114.0,41.0,33.0,1.0,2020
-1629627,-0.26,-0.29333333333333333,0.31666666666666665,4,3,0,251.0,157.0,72.0,45.0,1.0,2020
-1629645,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2020
-1629652,-0.05,-0.08,0.1,1,1,0,7.0,7.0,2.0,2.0,1.0,2020
-1629750,-0.42,-0.48,0.52,3,1,0,140.0,140.0,40.0,40.0,1.0,2020
+PLAYER_ID,PLAYER_NAME,season,injury_production_delta,injury_minutes_delta,injury_extra_miss,max_risk_level,n_injury_events,n_offseason_surgery_near_camp,days_missed_total,days_missed_max,games_missed_total,games_missed_max,activation_found_rate,injury_event_notes,injury_rule_branches,injury_rule_reasons
+2544,LeBron James,2020,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,placed on IL with right groin injury,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 77 days before draft]"
+101108,Chris Paul,2020,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,placed on IL with left hand injury,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 70 days before draft]"
+200768,Kyle Lowry,2020,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,placed on IL with sore lower back,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 73 days before draft]"
+201566,Russell Westbrook,2020,-0.05,-0.08,0.1,1,2,0,21.0,16.0,6.0,5.0,1.0,placed on IL with bruised right quadriceps || placed on IL with strained right quadriceps,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 77 days before draft] || No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 71 days before draft]"
+201569,Eric Gordon,2020,-0.36500000000000005,-0.39999999999999997,0.425,4,2,0,59.0,47.0,16.0,13.0,1.0,placed on IL with surgery on right knee || placed on IL with sprained left ankle,default_near_zero | in_season_severe_returned_with_surgery,"Prior-season severe IL, returned after surgery - still carries into draft [surgery in notes, severe/season-ending wording, activated from IL same season, 345 days before draft] || No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 83 days before draft]"
+201950,Jrue Holiday,2020,-0.05,-0.08,0.1,1,1,0,0.0,0.0,0.0,0.0,0.0,placed on IL with right elbow injury (out for season),default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [out for season, severe/season-ending wording, 73 days before draft]"
+203076,Anthony Davis,2020,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,placed on IL with sore right knee,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 70 days before draft]"
+203081,Damian Lillard,2020,-0.42,-0.48,0.52,3,1,0,165.0,165.0,47.0,47.0,1.0,placed on IL with sprained right knee (out for season),offseason_near_camp_no_surgery,"Offseason/training camp IL, severe wording, no surgery [out for season, severe/season-ending wording, activated from IL same season, near training camp, 58 days before draft]"
+203471,Dennis Schröder,2020,-0.05,-0.08,0.1,1,1,0,12.0,12.0,3.0,3.0,1.0,placed on IL with birth of child,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 81 days before draft]"
+203482,Kelly Olynyk,2020,-0.42,-0.48,0.52,3,1,0,2.0,2.0,1.0,1.0,1.0,placed on IL with bruised right knee,offseason_near_camp_no_surgery,"Offseason/training camp IL, severe wording, no surgery [activated from IL same season, near training camp, 48 days before draft]"
+203484,Kentavious Caldwell-Pope,2020,-0.05,-0.08,0.1,1,1,0,9.0,9.0,3.0,3.0,1.0,placed on IL with bruised right foot,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 74 days before draft]"
+203497,Rudy Gobert,2020,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,placed on IL with sore lower back,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 71 days before draft]"
+203500,Steven Adams,2020,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,placed on IL with bruised lower left leg,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 76 days before draft]"
+203507,Giannis Antetokounmpo,2020,-0.05,-0.08,0.1,1,1,0,1.0,1.0,0.0,0.0,1.0,placed on IL with toothache,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 73 days before draft]"
+203914,Gary Harris,2020,-0.05,-0.08,0.1,1,1,0,30.0,30.0,9.0,9.0,1.0,placed on IL with strained right hip,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 83 days before draft]"
+203924,Jerami Grant,2020,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,placed on IL with sore right knee,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 73 days before draft]"
+203926,Doug McDermott,2020,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,placed on IL with sore right knee,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 77 days before draft]"
+203932,Aaron Gordon,2020,-0.05,-0.08,0.1,1,1,0,216.0,216.0,62.0,62.0,1.0,placed on IL with strained left hamstring (out for season),default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [out for season, severe/season-ending wording, activated from IL same season, 76 days before draft]"
+203939,Dwight Powell,2020,-0.92,-0.95,0.96,5,1,0,371.0,371.0,106.0,106.0,1.0,placed on IL with torn right Achilles tendon (out for season),achilles_torn_out_for_season,"Torn Achilles / out-for-season tear - treated like Achilles surgery (highest risk) [Achilles, torn Achilles, out for season, severe/season-ending wording, activated from IL same season, 274 days before draft]"
+203954,Joel Embiid,2020,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,placed on IL with left ankle injury,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 73 days before draft]"
+1626145,Tyus Jones,2020,-0.05,-0.08,0.1,1,1,0,511.0,511.0,146.0,146.0,1.0,placed on IL with sore right knee (out for season),default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [out for season, severe/season-ending wording, activated from IL same season, 84 days before draft]"
+1626167,Myles Turner,2020,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,placed on IL with sprained right wrist,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 70 days before draft]"
+1626192,Pat Connaughton,2020,-0.05,-0.08,0.1,1,1,0,4.0,4.0,1.0,1.0,1.0,placed on IL with conditioning,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 84 days before draft]"
+1626220,Royce O'Neale,2020,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,placed on IL with right calf injury,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 77 days before draft]"
+1627734,Domantas Sabonis,2020,-0.05,-0.08,0.1,1,1,0,252.0,252.0,72.0,72.0,1.0,placed on IL with left foot injury (out for season),default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [out for season, severe/season-ending wording, activated from IL same season, 83 days before draft]"
+1627747,Caris LeVert,2020,-0.18,-0.22,0.25,2,1,0,53.0,53.0,15.0,15.0,1.0,placed on IL with right thumb injury (surgery),in_season_surgery_mild,"In-season surgery without severe wording - low/moderate carryover [surgery in notes, activated from IL same season, 345 days before draft]"
+1627750,Jamal Murray,2020,-0.05,-0.08,0.1,1,1,0,7.0,7.0,2.0,2.0,1.0,placed on IL with left hamstring injury,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 82 days before draft]"
+1627780,Gary Payton II,2020,-0.05,-0.08,0.1,1,1,0,0.0,0.0,0.0,0.0,0.0,placed on IL with COVID-19 coronavirus,default_near_zero,No qualifying severe/offseason rule path - near-zero carryover [83 days before draft]
+1627827,Dorian Finney-Smith,2020,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,placed on IL with left hip injury,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 74 days before draft]"
+1627832,Fred VanVleet,2020,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,placed on IL with right knee injury,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 73 days before draft]"
+1627936,Alex Caruso,2020,-0.05,-0.08,0.1,1,2,0,8.0,6.0,3.0,2.0,1.0,placed on IL with neck spasms || placed on IL with neck spasms,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 77 days before draft] || No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 71 days before draft]"
+1628368,De'Aaron Fox,2020,-0.05,-0.08,0.1,1,1,0,503.0,503.0,144.0,144.0,1.0,placed on IL with sore left shoulder (out for season),default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [out for season, severe/season-ending wording, activated from IL same season, 73 days before draft]"
+1628369,Jayson Tatum,2020,-0.05,-0.08,0.1,1,1,0,5.0,5.0,1.0,1.0,1.0,placed on IL with sprained left ankle,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 71 days before draft]"
+1628371,Jonathan Isaac,2020,-0.05,-0.08,0.1,1,1,0,902.0,902.0,258.0,258.0,1.0,placed on IL with torn ACL in left knee (out for season),default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [out for season, ACL/patellar/meniscus, severe/season-ending wording, activated from IL same season, 79 days before draft]"
+1628378,Donovan Mitchell,2020,-0.05,-0.08,0.1,1,2,0,4.0,2.0,2.0,1.0,1.0,placed on IL with left leg injury || placed on IL with left leg injury,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 77 days before draft] || No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 73 days before draft]"
+1628380,Zach Collins,2020,-0.68,-0.72,0.75,4,1,0,270.0,270.0,77.0,77.0,1.0,placed on IL with surgery on left shoulder,in_season_severe_returned_with_surgery,"Prior-season severe IL, returned after surgery - still carries into draft [surgery in notes, severe/season-ending wording, activated from IL same season, 353 days before draft]"
+1628436,Luke Kornet,2020,-0.68,-0.72,0.75,4,1,0,9.0,9.0,3.0,3.0,1.0,placed on IL recovering from surgery on sinus,in_season_severe_returned_with_surgery,"Prior-season severe IL, returned after surgery - still carries into draft [surgery in notes, severe/season-ending wording, activated from IL same season, 339 days before draft]"
+1628978,Donte DiVincenzo,2020,-0.05,-0.08,0.1,1,1,0,1.0,1.0,0.0,0.0,1.0,placed on IL with right elbow injury,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 72 days before draft]"
+1628983,Shai Gilgeous-Alexander,2020,-0.05,-0.08,0.1,1,1,0,2.0,2.0,1.0,1.0,1.0,placed on IL with right calf injury,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 73 days before draft]"
+1628991,Jaren Jackson Jr.,2020,-0.05,-0.08,0.1,1,1,0,259.0,259.0,74.0,74.0,1.0,placed on IL with torn meniscus in left knee (out for season),default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [out for season, ACL/patellar/meniscus, severe/season-ending wording, activated from IL same season, 78 days before draft]"
+1629013,Landry Shamet,2020,-0.05,-0.08,0.1,1,1,0,6.0,6.0,2.0,2.0,1.0,placed on IL with sprained left foot,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 72 days before draft]"
+1629216,Gabe Vincent,2020,-0.14250000000000002,-0.18,0.20500000000000002,3,4,0,140.0,114.0,41.0,33.0,1.0,placed on IL || placed on IL with sore right knee || placed on IL with sprained right shoulder || placed on IL (out for season),default_near_zero | offseason_near_camp_no_surgery,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 82 days before draft] || No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 77 days before draft] || No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 70 days before draft] || Offseason/training camp IL, severe wording, no surgery [out for season, severe/season-ending wording, activated from IL same season, near training camp, 46 days before draft]"
+1629627,Zion Williamson,2020,-0.26,-0.29333333333333333,0.31666666666666665,4,3,0,251.0,157.0,72.0,45.0,1.0,placed on IL recovering from surgery on right knee to repair torn meniscus || placed on IL || placed on IL with sore right knee (out for season),default_near_zero | in_season_severe_returned_with_surgery,"Prior-season severe IL, returned after surgery - still carries into draft [ACL/patellar/meniscus, surgery in notes, severe/season-ending wording, activated from IL same season, 366 days before draft] || No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 76 days before draft] || No qualifying severe/offseason rule path - near-zero carryover [out for season, severe/season-ending wording, activated from IL same season, 73 days before draft]"
+1629652,Luguentz Dort,2020,-0.05,-0.08,0.1,1,1,0,7.0,7.0,2.0,2.0,1.0,placed on IL with sprained right knee,default_near_zero,"No qualifying severe/offseason rule path - near-zero carryover [activated from IL same season, 70 days before draft]"
+1629750,Javonte Green,2020,-0.42,-0.48,0.52,3,1,0,140.0,140.0,40.0,40.0,1.0,placed on IL with sprained right knee (out for season),offseason_near_camp_no_surgery,"Offseason/training camp IL, severe wording, no surgery [out for season, severe/season-ending wording, activated from IL same season, near training camp, 62 days before draft]"

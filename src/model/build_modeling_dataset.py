@@ -1,7 +1,9 @@
 """
 Build modeling dataset for Option 2: predict games_played, minutes_per_game, fantasy_pts_per_minute.
 
-Training: weighted average of ALL available prior seasons (more recent = higher weight).
+Training uses explicit lag features (t-1/t-2/t-3) so tree models can learn their own
+recency logic. ``gp_prior_blended`` is written only for GP residual reconstruction and
+is intentionally excluded from ``FEATURE_COLS``.
 
 FOPC (run in order before this script): injury FOPC → age FOPC → role FOPC, writing per-season CSVs.
 This module only *reads* those CSVs (see ``_merge_fopc_block``) and merges onto each season slice.
@@ -21,9 +23,26 @@ import pandas as pd
 SEASON_YEARS = ["2019", "2020", "2021", "2022", "2023"]
 
 # More recent seasons weighted higher: weight = RECENCY_DECAY^(years_ago). 0.7 = strong recency.
+# Kept for audit/backward-compatible prior columns; model features now use explicit lags.
 RECENCY_DECAY = 0.7
 
-PRIOR_COLS = [
+LAG_COLS = [
+    "gp_lag1",
+    "gp_lag2",
+    "gp_lag3",
+    "mpg_lag1",
+    "mpg_lag2",
+    "mpg_lag3",
+    "fpm_lag1",
+    "fpm_lag2",
+    "fpm_lag3",
+    "gp_trend",
+    "gp_std_3yr",
+    "mpg_trend",
+    "fpm_trend",
+]
+
+AUDIT_PRIOR_COLS = [
     "games_played_prior",
     "minutes_per_game_prior",
     "fantasy_pts_per_minute_prior",
@@ -42,21 +61,35 @@ FOPC_FEATURE_COLS = [
     "days_missed_max",
     "games_missed_total",
     "games_missed_max",
+    "rotation_certainty",
 ]
 
-FEATURE_COLS = PRIOR_COLS + FOPC_FEATURE_COLS
+# ``gp_prior_blended`` is reconstruction-only: it is written to modeling CSVs, but never
+# included in FEATURE_COLS, so the model cannot learn directly from the blended target prior.
+RECONSTRUCTION_COLS = ["gp_prior_blended"]
+
+FEATURE_COLS = LAG_COLS + FOPC_FEATURE_COLS
 
 MOVEMENT_FEATURE_COLS: list[str] = []
 AGE_FOPC_FEATURE_COLS: list[str] = [
     "age_production_delta",
     "age_minutes_delta",
 ]
-ROLE_FOPC_FEATURE_COLS: list[str] = ["mv_prod_delta", "mv_mins_delta"]
+ROLE_FOPC_FEATURE_COLS: list[str] = ["mv_prod_delta", "mv_mins_delta", "rotation_certainty"]
 INJURY_FOPC_COLS = [
     "injury_production_delta",
     "injury_minutes_delta",
     "injury_extra_miss",
 ]
+INJURY_DURATION_COLS = [
+    "days_missed_total",
+    "days_missed_max",
+    "games_missed_total",
+    "games_missed_max",
+]
+
+# XGB / SHAP use the same matrix as RF: lags + all FOPC (injury deltas + burden counts).
+MODEL_FEATURE_COLS = FEATURE_COLS
 FOPC_AGG_COLS = [
     "injury_production_delta",
     "injury_minutes_delta",
@@ -85,6 +118,47 @@ _INJURY_MERGE_COLS = [
 ]
 _AGE_MERGE_COLS = ["age_production_delta", "age_minutes_delta"]
 _ROLE_MERGE_COLS = ["mv_prod_delta", "mv_mins_delta"]
+
+
+def _compute_blended_prior(
+    gp_lag1: pd.Series,
+    gp_lag2: pd.Series,
+    gp_lag3: pd.Series,
+) -> pd.Series:
+    """
+    Vectorized weighted GP prior used only for residual reconstruction.
+
+    Missing lag values stay missing for model features, but the reconstruction prior
+    renormalizes across available lags and is non-null when at least one lag exists.
+    """
+    lags = pd.DataFrame({"gp_lag1": gp_lag1, "gp_lag2": gp_lag2, "gp_lag3": gp_lag3})
+    base_weights = pd.Series({"gp_lag1": 0.50, "gp_lag2": 0.35, "gp_lag3": 0.15})
+    available_weights = lags.notna().mul(base_weights, axis=1)
+    numerator = lags.mul(base_weights, axis=1).sum(axis=1, min_count=1)
+    denominator = available_weights.sum(axis=1)
+    out = numerator / denominator.replace(0.0, np.nan)
+
+    lag1_lag3_only = lags["gp_lag1"].notna() & lags["gp_lag2"].isna() & lags["gp_lag3"].notna()
+    out.loc[lag1_lag3_only] = 0.75 * lags.loc[lag1_lag3_only, "gp_lag1"] + 0.25 * lags.loc[
+        lag1_lag3_only, "gp_lag3"
+    ]
+    return out
+
+
+def _rotation_certainty(target_option_rank: pd.Series) -> pd.Series:
+    """
+    Discount structural certainty for low-rotation players.
+
+    Rank 1-2: 1.00, rank 3-4: 0.85, rank 5-6: 0.65, rank 7+: 0.40,
+    unknown/sentinel rank: 0.60.
+    """
+    rank = pd.to_numeric(target_option_rank, errors="coerce")
+    out = pd.Series(0.60, index=rank.index, dtype=float)
+    out.loc[rank.le(2)] = 1.00
+    out.loc[rank.gt(2) & rank.le(4)] = 0.85
+    out.loc[rank.gt(4) & rank.le(6)] = 0.65
+    out.loc[rank.gt(6) & rank.lt(99)] = 0.40
+    return out
 
 
 def load_all_seasons(processed_dir: Path) -> dict[str, pd.DataFrame]:
@@ -136,6 +210,50 @@ def weighted_prior_stats(
         w_mpg / total_w,
         w_fppm / total_w,
     )
+
+
+def _season_row(
+    player_id: int,
+    seasons_dict: dict[str, pd.DataFrame],
+    season_year: int,
+) -> pd.Series | None:
+    df = seasons_dict.get(str(season_year))
+    if df is None:
+        return None
+    row = df[df["PLAYER_ID"] == player_id]
+    if row.empty:
+        return None
+    return row.iloc[0]
+
+
+def _lag_features(
+    player_id: int,
+    seasons_dict: dict[str, pd.DataFrame],
+    target_year: int,
+) -> dict[str, float]:
+    """
+    Build explicit season lags. Missing player-seasons intentionally remain NaN;
+    XGBoost handles missing values natively and can learn from the missingness pattern.
+    """
+    out: dict[str, float] = {}
+    for lag in (1, 2, 3):
+        row = _season_row(player_id, seasons_dict, target_year - lag)
+        out[f"gp_lag{lag}"] = float(row["games_played"]) if row is not None else np.nan
+        out[f"mpg_lag{lag}"] = float(row["minutes_per_game"]) if row is not None else np.nan
+        out[f"fpm_lag{lag}"] = float(row["fantasy_pts_per_minute"]) if row is not None else np.nan
+
+    out["gp_trend"] = out["gp_lag1"] - out["gp_lag2"]
+    out["mpg_trend"] = out["mpg_lag1"] - out["mpg_lag2"]
+    out["fpm_trend"] = out["fpm_lag1"] - out["fpm_lag2"]
+    out["gp_std_3yr"] = float(pd.Series([out["gp_lag1"], out["gp_lag2"], out["gp_lag3"]]).std(skipna=True))
+
+    prior = _compute_blended_prior(
+        pd.Series([out["gp_lag1"]]),
+        pd.Series([out["gp_lag2"]]),
+        pd.Series([out["gp_lag3"]]),
+    ).iloc[0]
+    out["gp_prior_blended"] = float(prior) if pd.notna(prior) else np.nan
+    return out
 
 
 def _load_fopc_csv(
@@ -214,12 +332,15 @@ def _merge_fopc_block(
         if "target_season" in header:
             rf = pd.read_csv(role_path)
             rf = rf[rf["target_season"] == target_season_year]
-            keepc = ["PLAYER_ID"] + [c for c in _ROLE_MERGE_COLS if c in rf.columns]
+            keepc = ["PLAYER_ID"] + [c for c in _ROLE_MERGE_COLS + ["target_option_rank"] if c in rf.columns]
             role = rf[keepc].drop_duplicates("PLAYER_ID", keep="first")
 
     m = base.merge(inj, on="PLAYER_ID", how="left")
     m = m.merge(age, on="PLAYER_ID", how="left")
     m = m.merge(role, on="PLAYER_ID", how="left")
+    if "target_option_rank" not in m.columns:
+        m["target_option_rank"] = np.nan
+    m["rotation_certainty"] = _rotation_certainty(m["target_option_rank"])
 
     for c in FOPC_FEATURE_COLS:
         if c not in m.columns:
@@ -236,7 +357,14 @@ def build_training_data(
     """One row per (player, target_season). Priors + FOPC from pre-built CSVs."""
     seasons = load_all_seasons(processed_dir)
     if not seasons:
-        return pd.DataFrame(columns=["PLAYER_ID", "PLAYER_NAME", "target_season"] + FEATURE_COLS + TARGET_COLS)
+        return pd.DataFrame(
+            columns=["PLAYER_ID", "PLAYER_NAME", "target_season"]
+            + LAG_COLS
+            + AUDIT_PRIOR_COLS
+            + RECONSTRUCTION_COLS
+            + FOPC_FEATURE_COLS
+            + TARGET_COLS
+        )
 
     rows: list[dict] = []
     year_list = sorted(seasons.keys(), key=int)
@@ -253,12 +381,14 @@ def build_training_data(
         chunk: list[dict] = []
         for _, row in target_df.iterrows():
             pid = int(row["PLAYER_ID"])
-            prior_vals = weighted_prior_stats(pid, seasons, prior_years, target_int)
-            if prior_vals is None:
+            lag_vals = _lag_features(pid, seasons, target_int)
+            if pd.isna(lag_vals["gp_prior_blended"]):
                 continue
-            gp_prior, mpg_prior, fppm_prior = prior_vals
-            chunk.append(
-                {
+            prior_vals = weighted_prior_stats(pid, seasons, prior_years, target_int)
+            gp_prior = mpg_prior = fppm_prior = np.nan
+            if prior_vals is not None:
+                gp_prior, mpg_prior, fppm_prior = prior_vals
+            rec = {
                     "PLAYER_ID": pid,
                     "PLAYER_NAME": row["PLAYER_NAME"],
                     "target_season": target_year_str,
@@ -269,7 +399,8 @@ def build_training_data(
                     "minutes_per_game": row["minutes_per_game"],
                     "fantasy_pts_per_minute": row["fantasy_pts_per_minute"],
                 }
-            )
+            rec.update(lag_vals)
+            chunk.append(rec)
         if not chunk:
             continue
         sub = pd.DataFrame(chunk).merge(fopc, on="PLAYER_ID", how="left")
@@ -278,7 +409,14 @@ def build_training_data(
         rows.extend(sub.to_dict("records"))
 
     out = pd.DataFrame(rows)
-    ordered = ["PLAYER_ID", "PLAYER_NAME", "target_season"] + FEATURE_COLS + TARGET_COLS
+    ordered = (
+        ["PLAYER_ID", "PLAYER_NAME", "target_season"]
+        + LAG_COLS
+        + AUDIT_PRIOR_COLS
+        + RECONSTRUCTION_COLS
+        + FOPC_FEATURE_COLS
+        + TARGET_COLS
+    )
     return out[ordered]
 
 
@@ -298,23 +436,26 @@ def build_predict_2024(
     injury_year = 2023
     prior_years = [y for y in sorted(seasons.keys(), key=int) if int(y) <= 2023]
 
-    gp_list = []
-    mpg_list = []
-    fppm_list = []
+    lag_rows = []
+    audit_rows = []
     for _, row in target_df.iterrows():
-        prior_vals = weighted_prior_stats(row["PLAYER_ID"], seasons, prior_years, target_int)
+        pid = int(row["PLAYER_ID"])
+        lag_rows.append(_lag_features(pid, seasons, target_int))
+        prior_vals = weighted_prior_stats(pid, seasons, prior_years, target_int)
         if prior_vals is None:
-            gp_list.append(row["games_played"])
-            mpg_list.append(row["minutes_per_game"])
-            fppm_list.append(row["fantasy_pts_per_minute"])
-        else:
-            gp_list.append(prior_vals[0])
-            mpg_list.append(prior_vals[1])
-            fppm_list.append(prior_vals[2])
+            prior_vals = (np.nan, np.nan, np.nan)
+        audit_rows.append(prior_vals)
 
-    target_df["games_played_prior"] = gp_list
-    target_df["minutes_per_game_prior"] = mpg_list
-    target_df["fantasy_pts_per_minute_prior"] = fppm_list
+    lag_df = pd.DataFrame(lag_rows, index=target_df.index)
+    for c in LAG_COLS + RECONSTRUCTION_COLS:
+        target_df[c] = lag_df[c]
+    audit_df = pd.DataFrame(
+        audit_rows,
+        columns=AUDIT_PRIOR_COLS,
+        index=target_df.index,
+    )
+    for c in AUDIT_PRIOR_COLS:
+        target_df[c] = audit_df[c]
 
     pids = target_df["PLAYER_ID"].astype(int).tolist()
     fopc = _merge_fopc_block(processed_dir, injury_year, target_int, pids)
@@ -323,7 +464,8 @@ def build_predict_2024(
     for c in FOPC_FEATURE_COLS:
         target_df[c] = pd.to_numeric(target_df[c], errors="coerce").fillna(0.0)
 
-    return target_df[["PLAYER_ID", "PLAYER_NAME"] + FEATURE_COLS].copy()
+    ordered = ["PLAYER_ID", "PLAYER_NAME"] + LAG_COLS + AUDIT_PRIOR_COLS + RECONSTRUCTION_COLS + FOPC_FEATURE_COLS
+    return target_df[ordered].copy()
 
 
 def main():

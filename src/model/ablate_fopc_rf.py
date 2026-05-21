@@ -25,15 +25,12 @@ from build_modeling_dataset import (
     AGE_FOPC_FEATURE_COLS,
     FEATURE_COLS,
     INJURY_FOPC_COLS,
+    LAG_COLS,
     ROLE_FOPC_FEATURE_COLS,
     TARGET_COLS,
 )
 
-PRIOR_COLS = [
-    "games_played_prior",
-    "minutes_per_game_prior",
-    "fantasy_pts_per_minute_prior",
-]
+PRIOR_COLS = LAG_COLS
 
 INJURY_BURDEN_COLS = [
     "days_missed_total",

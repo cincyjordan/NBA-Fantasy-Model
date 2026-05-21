@@ -1,8 +1,6 @@
-PLAYER_ID,injury_production_delta,injury_minutes_delta,injury_extra_miss,max_risk_level,n_injury_events,n_offseason_surgery_near_camp,days_missed_total,days_missed_max,games_missed_total,games_missed_max,activation_found_rate,season
-201142,-0.05,-0.08,0.1,1,1,0,0.0,0.0,0.0,0.0,0.0,2019
-203501,-0.05,-0.08,0.1,1,1,0,291.0,291.0,83.0,83.0,1.0,2019
-1626172,-0.18,-0.22,0.25,2,1,0,2.0,2.0,1.0,1.0,1.0,2019
-1627739,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2019
-1627742,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2019
-1628366,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2019
-1628404,-0.42,-0.48,0.52,3,1,0,0.0,0.0,0.0,0.0,0.0,2019
+PLAYER_ID,PLAYER_NAME,season,injury_production_delta,injury_minutes_delta,injury_extra_miss,max_risk_level,n_injury_events,n_offseason_surgery_near_camp,days_missed_total,days_missed_max,games_missed_total,games_missed_max,activation_found_rate,injury_event_notes,injury_rule_branches,injury_rule_reasons
+201142,Kevin Durant,2019,-0.92,-0.95,0.96,5,1,0,0.0,0.0,0.0,0.0,0.0,placed on IL with torn right Achilles tendon (out for season),achilles_torn_out_for_season,"Torn Achilles / out-for-season tear - treated like Achilles surgery (highest risk) [Achilles, torn Achilles, out for season, severe/season-ending wording, 131 days before draft]"
+202331,Paul George,2019,-0.05,-0.08,0.1,1,1,0,23.0,23.0,7.0,7.0,1.0,placed on IL with right shoulder injury,in_season_mild_returned,"Prior-season mild IL, returned - near-zero carryover [activated from IL same season, 0 days before draft]"
+1628398,Kyle Kuzma,2019,-0.05,-0.08,0.1,1,1,0,10.0,10.0,3.0,3.0,1.0,placed on IL with stress reaction in left ankle/foot,in_season_mild_returned,"Prior-season mild IL, returned - near-zero carryover [activated from IL same season, 0 days before draft]"
+1629627,Zion Williamson,2019,-0.68,-0.72,0.75,4,1,0,92.0,92.0,26.0,26.0,1.0,placed on IL recovering from surgery on right knee to repair torn meniscus,in_season_severe_returned_with_surgery,"Prior-season severe IL, returned after surgery - still carries into draft [ACL/patellar/meniscus, surgery in notes, severe/season-ending wording, activated from IL same season, 0 days before draft]"
+1629661,Cameron Johnson,2019,-0.05,-0.08,0.1,1,1,0,4.0,4.0,1.0,1.0,1.0,placed on IL with left calf injury,in_season_mild_returned,"Prior-season mild IL, returned - near-zero carryover [activated from IL same season, 0 days before draft]"

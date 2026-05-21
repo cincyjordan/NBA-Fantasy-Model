@@ -4,25 +4,27 @@ Train XGBoost models for Option 2: games_played, minutes_per_game, fantasy_pts_p
 - Training: uses modeling_training_data.csv from build_modeling_dataset.py (FEATURE_COLS).
 - Models: one XGBRegressor per target; saved as xgb_*.joblib.
 - games_played: when GAMES_PLAYED_USE_PRIOR_RESIDUAL is True, the model predicts
-  ΔGP = games_played − games_played_prior; inference uses prior + Δ (clipped to [0, 82]).
-- Evaluation: in-sample + 5-fold CV metrics (GP metrics are on reconstructed games played).
+  ΔGP = games_played − gp_prior_blended; inference uses that reconstruction-only prior
+  plus Δ (clipped to [0, 82]).
+- Evaluation: in-sample + temporal expanding-window CV metrics.
 - Predict 2024: writes xgb_model_predictions_2024.csv using modeling_predict_2024.csv.
 """
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
 import json
+import os
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import KFold, cross_validate
 from xgboost import XGBRegressor
 
-from build_modeling_dataset import FEATURE_COLS, TARGET_COLS
+from build_modeling_dataset import MODEL_FEATURE_COLS, TARGET_COLS
 
 # Predict GP as prior + residual (see module docstring). Set env GP_PRIOR_RESIDUAL=0 for raw-GP baseline.
 GAMES_PLAYED_USE_PRIOR_RESIDUAL = os.environ.get("GP_PRIOR_RESIDUAL", "1").lower() not in (
@@ -31,23 +33,47 @@ GAMES_PLAYED_USE_PRIOR_RESIDUAL = os.environ.get("GP_PRIOR_RESIDUAL", "1").lower
     "no",
 )
 GP_COL = "games_played"
-GP_PRIOR_COL = "games_played_prior"
+GP_PRIOR_COL = "gp_prior_blended"
+SEASON_COL = "target_season"
 
 
-def _reconstruct_gp(X: pd.DataFrame, delta: np.ndarray) -> np.ndarray:
-    prior = X[GP_PRIOR_COL].to_numpy(dtype=float)
+def _require_columns(df: pd.DataFrame, cols: list[str], *, path: Path, purpose: str) -> None:
+    missing = [c for c in cols if c not in df.columns]
+    if missing:
+        raise KeyError(f"{path} is missing {missing}; required for {purpose}. Rebuild with build_modeling_dataset.py.")
+
+
+def _reconstruct_gp(context: pd.DataFrame, delta: np.ndarray) -> np.ndarray:
+    _require_columns(
+        context,
+        [GP_PRIOR_COL],
+        path=Path("<in-memory>"),
+        purpose="GP residual reconstruction",
+    )
+    prior = context[GP_PRIOR_COL].to_numpy(dtype=float)
     out = prior + np.asarray(delta, dtype=float)
     return np.clip(np.round(out), 0.0, 82.0)
 
 
-def load_training_data(processed_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+def load_training_data(processed_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     path = processed_dir / "modeling_training_data.csv"
     if not path.exists():
         raise FileNotFoundError(f"Run build_modeling_dataset.py first: {path}")
     df = pd.read_csv(path)
-    X = df[FEATURE_COLS].copy()
+    _require_columns(df, MODEL_FEATURE_COLS, path=path, purpose="XGBoost model features")
+    _require_columns(df, TARGET_COLS, path=path, purpose="model targets")
+    if GAMES_PLAYED_USE_PRIOR_RESIDUAL:
+        _require_columns(
+            df,
+            [GP_PRIOR_COL],
+            path=path,
+            purpose="GP residual reconstruction; build_modeling_dataset.py must write gp_prior_blended",
+        )
+    _require_columns(df, [SEASON_COL], path=path, purpose="temporal CV splitting")
+    X = df[MODEL_FEATURE_COLS].copy()
     y = df[TARGET_COLS].copy()
-    return X, y
+    context = df[[SEASON_COL, GP_PRIOR_COL]].copy()
+    return X, y, context, df
 
 
 def build_xgb(random_state: int = 42) -> XGBRegressor:
@@ -68,6 +94,7 @@ def build_xgb(random_state: int = 42) -> XGBRegressor:
 def train_models(
     X: pd.DataFrame,
     y: pd.DataFrame,
+    context: pd.DataFrame,
     model_dir: Path,
     random_state: int = 42,
 ) -> dict[str, XGBRegressor]:
@@ -76,7 +103,7 @@ def train_models(
     for col in TARGET_COLS:
         reg = build_xgb(random_state=random_state)
         if col == GP_COL and GAMES_PLAYED_USE_PRIOR_RESIDUAL:
-            y_fit = y[col] - X[GP_PRIOR_COL]
+            y_fit = y[col] - context[GP_PRIOR_COL]
         else:
             y_fit = y[col]
         reg.fit(X, y_fit)
@@ -89,12 +116,13 @@ def evaluate_in_sample(
     models: dict[str, XGBRegressor],
     X: pd.DataFrame,
     y: pd.DataFrame,
+    context: pd.DataFrame,
 ) -> dict[str, dict[str, float]]:
     out: dict[str, dict[str, float]] = {}
     for col in TARGET_COLS:
         raw = models[col].predict(X)
         if col == GP_COL and GAMES_PLAYED_USE_PRIOR_RESIDUAL:
-            pred = _reconstruct_gp(X, raw)
+            pred = _reconstruct_gp(context, raw)
         else:
             pred = raw
         out[col] = {
@@ -105,56 +133,102 @@ def evaluate_in_sample(
     return out
 
 
-def _evaluate_cv_gp_residual(
+def temporal_cv_splits(
+    df: pd.DataFrame,
+    season_col: str = SEASON_COL,
+    min_train_seasons: int = 1,
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    """
+    Expanding-window temporal splits. Never lets future seasons inform past predictions.
+
+    With target seasons [2020, 2021, 2022, 2023] and min_train_seasons=1:
+        Fold 1: Train 2020, validate 2021
+        Fold 2: Train 2020-2021, validate 2022
+        Fold 3: Train 2020-2022, validate 2023
+    """
+    seasons = sorted(pd.to_numeric(df[season_col], errors="coerce").dropna().astype(int).unique())
+    splits: list[tuple[np.ndarray, np.ndarray]] = []
+    season_values = pd.to_numeric(df[season_col], errors="coerce").astype("Int64")
+    for i in range(min_train_seasons, len(seasons)):
+        train_seasons = seasons[:i]
+        val_season = seasons[i]
+        train_idx = df.index[season_values.isin(train_seasons)].to_numpy()
+        val_idx = df.index[season_values == val_season].to_numpy()
+        if len(train_idx) > 0 and len(val_idx) > 0:
+            splits.append((train_idx, val_idx))
+    return splits
+
+
+def _metric_name(col: str) -> str:
+    if col == "games_played":
+        return "gp"
+    if col == "minutes_per_game":
+        return "mpg"
+    if col == "fantasy_pts_per_minute":
+        return "fpm"
+    return col
+
+
+def evaluate_cv(
     X: pd.DataFrame,
-    y_gp: pd.Series,
+    y: pd.DataFrame,
+    context: pd.DataFrame,
     random_state: int = 42,
-) -> dict[str, float]:
-    """5-fold CV on games_played with prior+residual reconstruction on the held-out fold."""
-    kf = KFold(n_splits=5, shuffle=True, random_state=random_state)
-    maes: list[float] = []
-    r2s: list[float] = []
-    for train_idx, test_idx in kf.split(X):
-        X_tr, X_te = X.iloc[train_idx], X.iloc[test_idx]
-        y_tr = y_gp.iloc[train_idx] - X_tr[GP_PRIOR_COL]
-        y_te_actual = y_gp.iloc[test_idx]
-        reg = build_xgb(random_state=random_state)
-        reg.fit(X_tr, y_tr)
-        delta_te = reg.predict(X_te)
-        pred_te = _reconstruct_gp(X_te, delta_te)
-        maes.append(mean_absolute_error(y_te_actual, pred_te))
-        r2s.append(r2_score(y_te_actual, pred_te))
-    return {
-        "cv_mae_mean": float(np.mean(maes)),
-        "cv_mae_std": float(np.std(maes)),
-        "cv_r2_mean": float(np.mean(r2s)),
-        "cv_r2_std": float(np.std(r2s)),
+) -> tuple[dict[str, dict[str, float]], dict[str, dict[str, float]], list[dict[str, int | str]]]:
+    splits = temporal_cv_splits(context, season_col=SEASON_COL, min_train_seasons=1)
+    if len(splits) == 0:
+        raise ValueError("Temporal CV produced no folds; need at least two target seasons.")
+
+    per_target_scores: dict[str, dict[str, list[float]]] = {
+        col: {"mae": [], "r2": []} for col in TARGET_COLS
     }
+    per_season: dict[str, dict[str, float]] = {}
+    fold_summaries: list[dict[str, int | str]] = []
 
-
-def evaluate_cv(X: pd.DataFrame, y: pd.DataFrame, random_state: int = 42) -> dict[str, dict[str, float]]:
-    cv = KFold(n_splits=5, shuffle=True, random_state=random_state)
-    out: dict[str, dict[str, float]] = {}
-    for col in TARGET_COLS:
-        if col == GP_COL and GAMES_PLAYED_USE_PRIOR_RESIDUAL:
-            out[col] = _evaluate_cv_gp_residual(X, y[col], random_state=random_state)
-            continue
-        reg = build_xgb(random_state=random_state)
-        scores = cross_validate(
-            reg,
-            X,
-            y[col],
-            cv=cv,
-            scoring={"mae": "neg_mean_absolute_error", "r2": "r2"},
-            n_jobs=-1,
+    for train_idx, val_idx in splits:
+        val_season = str(int(pd.to_numeric(context.loc[val_idx, SEASON_COL], errors="coerce").dropna().iloc[0]))
+        fold_summaries.append(
+            {
+                "validation_season": val_season,
+                "train_rows": int(len(train_idx)),
+                "validation_rows": int(len(val_idx)),
+            }
         )
+        per_season[val_season] = {}
+
+        for col in TARGET_COLS:
+            reg = build_xgb(random_state=random_state)
+            if col == GP_COL and GAMES_PLAYED_USE_PRIOR_RESIDUAL:
+                y_fit = y.loc[train_idx, col] - context.loc[train_idx, GP_PRIOR_COL]
+            else:
+                y_fit = y.loc[train_idx, col]
+            reg.fit(X.loc[train_idx], y_fit)
+
+            raw = reg.predict(X.loc[val_idx])
+            if col == GP_COL and GAMES_PLAYED_USE_PRIOR_RESIDUAL:
+                pred = _reconstruct_gp(context.loc[val_idx], raw)
+            else:
+                pred = raw
+
+            actual = y.loc[val_idx, col]
+            mae = float(mean_absolute_error(actual, pred))
+            r2 = float(r2_score(actual, pred))
+            per_target_scores[col]["mae"].append(mae)
+            per_target_scores[col]["r2"].append(r2)
+
+            short = _metric_name(col)
+            per_season[val_season][f"mae_{short}"] = mae
+            per_season[val_season][f"r2_{short}"] = r2
+
+    out: dict[str, dict[str, float]] = {}
+    for col, scores in per_target_scores.items():
         out[col] = {
-            "cv_mae_mean": float(-scores["test_mae"].mean()),
-            "cv_mae_std": float(scores["test_mae"].std()),
-            "cv_r2_mean": float(scores["test_r2"].mean()),
-            "cv_r2_std": float(scores["test_r2"].std()),
+            "cv_mae_mean": float(np.mean(scores["mae"])),
+            "cv_mae_std": float(np.std(scores["mae"])),
+            "cv_r2_mean": float(np.mean(scores["r2"])),
+            "cv_r2_std": float(np.std(scores["r2"])),
         }
-    return out
+    return out, per_season, fold_summaries
 
 
 def predict_2024(processed_dir: Path, model_dir: Path) -> pd.DataFrame:
@@ -162,7 +236,16 @@ def predict_2024(processed_dir: Path, model_dir: Path) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(f"Run build_modeling_dataset.py first: {path}")
     df = pd.read_csv(path)
-    X = df[FEATURE_COLS].copy()
+    _require_columns(df, MODEL_FEATURE_COLS, path=path, purpose="XGBoost prediction features")
+    if GAMES_PLAYED_USE_PRIOR_RESIDUAL:
+        _require_columns(
+            df,
+            [GP_PRIOR_COL],
+            path=path,
+            purpose="GP residual reconstruction; build_modeling_dataset.py must write gp_prior_blended",
+        )
+    X = df[MODEL_FEATURE_COLS].copy()
+    context = df[[GP_PRIOR_COL]].copy()
     out = df[["PLAYER_ID", "PLAYER_NAME"]].copy()
     for col in TARGET_COLS:
         mp = model_dir / f"xgb_{col}.joblib"
@@ -171,7 +254,7 @@ def predict_2024(processed_dir: Path, model_dir: Path) -> pd.DataFrame:
         reg = joblib.load(mp)
         raw = reg.predict(X)
         if col == GP_COL and GAMES_PLAYED_USE_PRIOR_RESIDUAL:
-            out[f"pred_{col}"] = _reconstruct_gp(X, raw)
+            out[f"pred_{col}"] = _reconstruct_gp(context, raw)
         else:
             out[f"pred_{col}"] = raw
     return out
@@ -201,37 +284,72 @@ def compare_with_rf_predictions(processed_dir: Path, xgb_pred: pd.DataFrame) -> 
     return rows
 
 
+def _git_commit() -> str:
+    try:
+        return (
+            subprocess.check_output(["git", "rev-parse", "HEAD"], stderr=subprocess.DEVNULL)
+            .decode()
+            .strip()
+        )
+    except Exception:
+        return "unavailable"
+
+
+def _lag_feature_coverage(df: pd.DataFrame) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for col in ("gp_lag1", "gp_lag2", "gp_lag3"):
+        if col in df.columns:
+            out[f"{col}_notna"] = int(df[col].notna().sum())
+            out[f"{col}_nonzero"] = int(df[col].fillna(0).ne(0).sum())
+    return out
+
+
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
     processed_dir = root / "data" / "processed"
     model_dir = processed_dir / "model"
 
-    X, y = load_training_data(processed_dir)
-    print(f"Training XGBoost: {len(X)} samples, {len(FEATURE_COLS)} features")
+    X, y, context, train_df = load_training_data(processed_dir)
+    print(f"Training XGBoost: {len(X)} samples, {len(MODEL_FEATURE_COLS)} features")
 
-    models = train_models(X, y, model_dir)
+    models = train_models(X, y, context, model_dir)
     print("Fitted XGBoost models (one per target).")
 
-    in_sample_metrics = evaluate_in_sample(models, X, y)
-    cv_metrics = evaluate_cv(X, y)
+    in_sample_metrics = evaluate_in_sample(models, X, y, context)
+    cv_metrics, per_season_cv, cv_folds = evaluate_cv(X, y, context)
+    for fold in cv_folds:
+        print(
+            "Temporal CV fold: "
+            f"train_rows={fold['train_rows']} "
+            f"validation_season={fold['validation_season']} "
+            f"validation_rows={fold['validation_rows']}"
+        )
 
     pred_df = predict_2024(processed_dir, model_dir)
-    pred_path = processed_dir / "xgb_model_predictions_2024-NEW.csv"
+    pred_path = processed_dir / "xgb_model_predictions_2024.csv"
     pred_df.to_csv(pred_path, index=False)
 
     rf_comparison = compare_with_rf_predictions(processed_dir, pred_df)
 
     metrics = {
+        "git_commit": _git_commit(),
+        "training_date": datetime.now(timezone.utc).isoformat(),
         "n_training_rows": int(len(X)),
-        "n_features": int(len(FEATURE_COLS)),
-        "feature_cols": FEATURE_COLS,
+        "n_features": int(len(MODEL_FEATURE_COLS)),
+        "feature_count": int(len(MODEL_FEATURE_COLS)),
+        "feature_cols": MODEL_FEATURE_COLS,
         "games_played_head": (
             "prior_plus_residual_clip82"
             if GAMES_PLAYED_USE_PRIOR_RESIDUAL
             else "direct_regression"
         ),
+        "cv_type": "temporal_expanding",
+        "gp_prior_type": "blended_3yr_weighted",
+        "lag_feature_coverage": _lag_feature_coverage(train_df),
         "in_sample": in_sample_metrics,
-        "cv_5fold": cv_metrics,
+        "cv_temporal": cv_metrics,
+        "per_season_cv": per_season_cv,
+        "cv_folds": cv_folds,
         "rf_prediction_comparison_2024": rf_comparison,
         "predictions_file": str(pred_path),
     }

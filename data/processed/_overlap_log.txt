@@ -1,0 +1,12 @@
+﻿Beat articles (2023-24 preseason window): 26 rows
+Beat teams: Atlanta Hawks, Denver Nuggets, Houston Rockets, New Orleans Pelicans
+
+Injury (FOPC filter, target_season_end_year=2024): 2 players
+Injury (calendar Oct 2022 û Oct 22 2023 IL): 360 players
+Beat (roster name match in text): 29 players
+
+OVERLAP: 0
+INJURY ONLY: 2
+BEAT ONLY: 29
+
+Wrote C:\Users\cincy\Documents\nba_fantasy_model\data\processed\injury_beat_player_overlap_2023_24_preseason.csv

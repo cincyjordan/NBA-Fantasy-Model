@@ -58,6 +58,12 @@ SURGERY_KEYWORDS = ["surgery", "arthroscopic", "repair"]
 
 # Risk scale 0–5: canonical signed deltas (production/minutes negative = headwind; extra_miss positive).
 NON_SOFT_TISSUE_FULL_HEAL_MIN_DAYS = 120
+# Prior-season IL without surgery (e.g. "out for season" hamstring/bursitis): no carryover if
+# enough calendar time before the Oct draft reference (same cutoff as bone healing).
+SOFT_TISSUE_NO_SURGERY_HEAL_MIN_DAYS = 120
+SOFT_TISSUE_MILD_HEAL_MIN_DAYS = 120
+# Out-for-season IL within this many days of the draft ref → still a season-miss risk.
+RECENT_OUT_FOR_SEASON_MAX_DAYS = 90
 
 RISK_LEVEL_DELTAS = {
     0: (0.0, 0.0, 0.0),
@@ -66,6 +72,98 @@ RISK_LEVEL_DELTAS = {
     3: (-0.42, -0.48, 0.52),
     4: (-0.68, -0.72, 0.75),
     5: (-0.92, -0.95, 0.96),
+}
+
+# Plain-English audit text for each ``rule_branch`` code (see ``rule_probabilities``).
+RULE_BRANCH_REASONS: dict[str, str] = {
+    "non_soft_tissue_healed_120d_plus": (
+        "Fracture/bone injury; 120+ days before draft - treated as fully healed (no carryover)"
+    ),
+    "prior_severe_no_surgery_healed_by_draft": (
+        "Prior-season severe IL without surgery; 120+ days before draft - treated as healed (no carryover)"
+    ),
+    "prior_mild_healed_by_draft": (
+        "Prior-season mild IL; 120+ days before draft - treated as healed (no carryover)"
+    ),
+    "achilles_rest_no_carryover": (
+        "Sore/monitoring Achilles (no tear, no out-for-season) - no next-season carryover"
+    ),
+    "achilles_torn_out_for_season": (
+        "Torn Achilles / out-for-season tear - treated like Achilles surgery (highest risk)"
+    ),
+    "patella_torn_major": (
+        "Torn patellar tendon - treated as major surgery even if notes omit surgery"
+    ),
+    "generic_out_for_season_no_surgery": (
+        "Out-for-season IL without surgery/tear - irrelevant by next season opener"
+    ),
+    "recent_out_for_season_no_surgery": (
+        "Out-for-season IL without surgery placed shortly before draft - miss most of season"
+    ),
+    "minor_digit_surgery_returned": (
+        "Finger/toe surgery and returned - no meaningful carryover"
+    ),
+    "core_muscle_surgery_returned_medium": (
+        "Returned after core/groin muscle surgery - moderate carryover"
+    ),
+    "wrist_surgery_returned_medium": (
+        "Returned after wrist surgery - moderate carryover (age/role dependent)"
+    ),
+    "in_season_ofs_knee_surgery": (
+        "In-season out-for-season knee surgery - expected to miss upcoming season"
+    ),
+    "offseason_ofs_knee_surgery": (
+        "Offseason/training-camp out-for-season knee surgery - expected to miss upcoming season"
+    ),
+    "in_season_surgery_mild": "In-season surgery without severe wording - low/moderate carryover",
+    "wrist_ofs_surgery_medium": (
+        "Out-for-season wrist fracture/surgery - moderate carryover (not auto-cleared like long bone)"
+    ),
+    "non_soft_tissue_in_season_fallback": (
+        "Fracture/bone during prior in-season stint - low next-season carryover"
+    ),
+    "non_soft_tissue_offseason_severe_or_surgery": (
+        "Fracture/bone in offseason/preseason with severity or surgery mention"
+    ),
+    "non_soft_tissue_offseason_mild": "Fracture/bone in offseason/preseason, mild wording",
+    "offseason_camp_surgery_achilles": (
+        "Offseason/training camp IL with Achilles surgery - highest injury risk"
+    ),
+    "offseason_camp_surgery_acl_late": (
+        "Offseason/training camp IL with ACL/patellar/meniscus surgery (Sep/Oct placement)"
+    ),
+    "offseason_camp_surgery_acl_early": (
+        "Offseason/training camp IL with ACL/patellar/meniscus surgery (before Sep)"
+    ),
+    "offseason_camp_surgery_other": (
+        "Offseason/training camp IL with surgery (not Achilles/ACL-class)"
+    ),
+    "offseason_surgery_not_near_camp": "Offseason IL with surgery, not near training camp",
+    "offseason_near_camp_no_surgery": "Offseason/training camp IL, severe wording, no surgery",
+    "in_season_severe_returned_with_surgery": (
+        "Prior-season severe IL, returned after surgery - still carries into draft"
+    ),
+    "in_season_severe_returned_no_surgery_healed": (
+        "Prior-season severe IL without surgery, returned - treated as healed (no carryover)"
+    ),
+    "in_season_severe_not_returned_no_surgery": (
+        "Prior-season severe IL (e.g. out for season), no surgery, did not return"
+    ),
+    "in_season_severe_not_returned_achilles_surgery": (
+        "Prior-season severe IL with Achilles surgery, did not return - highest risk"
+    ),
+    "in_season_severe_not_returned_acl_late": (
+        "Prior-season severe IL with ACL/patellar/meniscus surgery (Oct/Nov), did not return"
+    ),
+    "in_season_severe_not_returned_acl_early": (
+        "Prior-season severe IL with ACL/patellar/meniscus surgery, did not return"
+    ),
+    "in_season_severe_not_returned_other_surgery": (
+        "Prior-season severe IL with other surgery, did not return"
+    ),
+    "in_season_mild_returned": "Prior-season mild IL, returned - near-zero carryover",
+    "in_season_mild_not_returned": "Prior-season mild IL, did not return - low carryover",
+    "default_near_zero": "No qualifying severe/offseason rule path - near-zero carryover",
 }
 
 
@@ -113,8 +211,8 @@ def NearTrainingCamp(date: datetime | pd.Timestamp) -> bool:
     return False
 
 
-# Pre-season window: known before season opener (~Oct 20). NBA season typically starts mid-Oct.
-PRE_SEASON_END_DAY = 19
+# Pre-season window: known before season opener (~Oct 22). NBA season typically starts mid-Oct.
+PRE_SEASON_END_DAY = 22
 
 
 def preseason_prediction_reference_ts(target_season_end_year: int) -> pd.Timestamp:
@@ -155,6 +253,47 @@ def Achilles(notes: str) -> bool:
     if not notes or not isinstance(notes, str):
         return False
     return "achilles" in notes.lower()
+
+
+def OutForSeason(notes: str) -> bool:
+    """Notes say out for season / indefinitely."""
+    if not notes or not isinstance(notes, str):
+        return False
+    n = notes.lower()
+    return any(p in n for p in SEASON_ENDING_PHRASES)
+
+
+def AchillesTorn(notes: str) -> bool:
+    """Torn/ruptured Achilles (not mere soreness or undiagnosed 'Achilles injury')."""
+    if not notes or not isinstance(notes, str):
+        return False
+    n = notes.lower()
+    return "achilles" in n and "torn" in n
+
+
+def AchillesRestOnly(notes: str) -> bool:
+    """Achilles mention without tear or out-for-season shutdown (load management / soreness)."""
+    if not Achilles(notes):
+        return False
+    return not AchillesTorn(notes) and not OutForSeason(notes)
+
+
+def PatellaTorn(notes: str) -> bool:
+    """Torn patellar tendon (assume surgery even if not stated in the IL note)."""
+    if not notes or not isinstance(notes, str):
+        return False
+    n = notes.lower()
+    if "torn" not in n:
+        return False
+    return "patellar tendon" in n or "patella tendon" in n
+
+
+def MinorDigitSurgery(notes: str) -> bool:
+    """Minor hand/digit procedure (typically no season-long impact if returned)."""
+    if not Surgery(notes):
+        return False
+    n = notes.lower()
+    return any(k in n for k in ["finger", "thumb", "toe"])
 
 
 def ACL_or_similar(notes: str) -> bool:
@@ -348,10 +487,71 @@ def add_player_ids_to_facts(facts_df: pd.DataFrame, mapping_df: pd.DataFrame) ->
 # FOPC rules → probability outputs for ML
 # ---------------------------------------------------------------------------
 
-def rule_probabilities(row: pd.Series) -> tuple[float, float, float, int]:
+def _deltas_for_level(level: int) -> tuple[float, float, float]:
+    dlt = RISK_LEVEL_DELTAS[level]
+    return (float(dlt[0]), float(dlt[1]), float(dlt[2]))
+
+
+def _days_to_preseason_ref(row: pd.Series) -> float | None:
+    elapsed = row.get("_days_from_injury_event_to_ps_ref")
+    if elapsed is None or pd.isna(elapsed):
+        return None
+    try:
+        return float(elapsed)
+    except (TypeError, ValueError):
+        return None
+
+
+def _healed_before_draft(row: pd.Series, min_days: float) -> bool:
+    elapsed = _days_to_preseason_ref(row)
+    return elapsed is not None and elapsed >= float(min_days)
+
+
+def _rule_out(level: int, branch: str, row: pd.Series) -> tuple[float, float, float, int, str, str]:
+    p, m, e = _deltas_for_level(level)
+    return (p, m, e, level, branch, rule_reason_text(branch, row))
+
+
+def rule_reason_text(branch: str, row: pd.Series) -> str:
+    """Human-readable reason for audit CSVs (branch template + injury flags)."""
+    base = RULE_BRANCH_REASONS.get(branch, branch.replace("_", " "))
+    notes = str(row.get("notes", "") or "")
+    tags: list[str] = []
+    if Achilles(notes):
+        tags.append("Achilles")
+    if AchillesTorn(notes):
+        tags.append("torn Achilles")
+    if PatellaTorn(notes):
+        tags.append("torn patellar tendon")
+    if OutForSeason(notes):
+        tags.append("out for season")
+    if ACL_or_similar(notes):
+        tags.append("ACL/patellar/meniscus")
+    if NonSoftTissue(notes):
+        tags.append("fracture/bone")
+    if row.get("has_surgery"):
+        tags.append("surgery in notes")
+    if row.get("severe"):
+        tags.append("severe/season-ending wording")
+    if row.get("returned"):
+        tags.append("activated from IL same season")
+    elif row.get("in_season"):
+        tags.append("did not return same season")
+    if row.get("off_season") and row.get("near_training_camp"):
+        tags.append("near training camp")
+    elapsed = _days_to_preseason_ref(row)
+    if elapsed is not None:
+        tags.append(f"{int(elapsed)} days before draft")
+    if not tags:
+        return base
+    return f"{base} [{', '.join(tags)}]"
+
+
+def rule_probabilities(row: pd.Series) -> tuple[float, float, float, int, str, str]:
     """
-    Apply FOPC rules; return (production_delta, minutes_delta, extra_miss, risk_level 0–5).
+    Apply FOPC rules; return (production_delta, minutes_delta, extra_miss, risk_level, rule_branch, rule_reason).
     Deltas are signed; extra_miss is a positive availability-penalty term.
+    ``rule_branch`` names which decision path fired (for auditing).
 
     Key logic:
       - Season-ending WITHOUT procedure (e.g. hamstring "out for season"): Level 3 (moderate),
@@ -372,69 +572,107 @@ def rule_probabilities(row: pd.Series) -> tuple[float, float, float, int]:
     date = row.get("date")
     month = pd.to_datetime(date).month if date is not None else 0
     achilles = Achilles(notes)
+    achilles_torn = AchillesTorn(notes)
     acl_or_similar = ACL_or_similar(notes)
+    patella_torn = PatellaTorn(notes)
+    out_for_season = OutForSeason(notes)
     non_soft_tissue = NonSoftTissue(notes)
+    notes_l = str(notes).lower()
+
+    # Sore/monitoring Achilles (Klay rest, Brogdon sore, etc.) — no carryover.
+    if AchillesRestOnly(notes):
+        return _rule_out(0, "achilles_rest_no_carryover", row)
+
+    # Torn patella (Oladipo) — major, even when "surgery" is omitted from the IL line.
+    if patella_torn:
+        return _rule_out(5, "patella_torn_major", row)
+
+    # Torn Achilles + out-for-season (Clarke); not "Achilles injury" without tear (Bojan).
+    if achilles_torn:
+        return _rule_out(5, "achilles_torn_out_for_season", row)
 
     # Non-soft tissue (bone/shin/fracture): after enough calendar time before the Oct draft cutoff,
     # no fantasy carryover (even with surgery mentions in text).
     if non_soft_tissue:
+        if out_for_season and surgery and "wrist" in notes_l:
+            return _rule_out(3, "wrist_ofs_surgery_medium", row)
         elapsed = row.get("_days_from_injury_event_to_ps_ref")
         if elapsed is not None and pd.notna(elapsed):
             try:
                 if float(elapsed) >= float(NON_SOFT_TISSUE_FULL_HEAL_MIN_DAYS):
-                    return (0.0, 0.0, 0.0, 0)
+                    branch = "non_soft_tissue_healed_120d_plus"
+                    return (0.0, 0.0, 0.0, 0, branch, rule_reason_text(branch, row))
             except (TypeError, ValueError):
                 pass
         # Still-recent NST (typically current-year summer / camp only; prior Oct–May NST clears via rule above).
         if inc:
-            level = 1  # unreachable for normal calendars once filtered, kept as fallback
+            level = 1
+            branch = "non_soft_tissue_in_season_fallback"
         else:
             level = 3 if (severe or surgery) else 2
-        dlt = RISK_LEVEL_DELTAS[level]
-        return (float(dlt[0]), float(dlt[1]), float(dlt[2]), level)
+            branch = "non_soft_tissue_offseason_severe_or_surgery" if level == 3 else "non_soft_tissue_offseason_mild"
+        p, m, e = _deltas_for_level(level)
+        return (p, m, e, level, branch, rule_reason_text(branch, row))
 
-    level = 1  # default near-zero
+    level = 1
+    branch = "default_near_zero"
 
     if off and near_camp and surgery:
         if achilles:
-            level = 5  # Achilles: most severe sports injury
-        elif acl_or_similar:
-            # Sept/Oct procedure: 9 months = June/July next year, slightly less effect on next season
-            # Aug procedure: 9 months = May, still high impact
+            level, branch = 5, "offseason_camp_surgery_achilles"
+        elif acl_or_similar or patella_torn:
             level = 4 if month in {9, 10} else 5
+            branch = "offseason_camp_surgery_acl_late" if level == 4 else "offseason_camp_surgery_acl_early"
+        elif out_for_season and "knee" in notes_l:
+            level, branch = 5, "offseason_ofs_knee_surgery"
         else:
-            level = 4
+            level, branch = 4, "offseason_camp_surgery_other"
     elif off and surgery and not near_camp:
-        level = 3
+        level, branch = 3, "offseason_surgery_not_near_camp"
     elif off and not surgery and near_camp:
-        level = 3
+        level, branch = 3, "offseason_near_camp_no_surgery"
     elif inc and severe and returned:
         if surgery:
-            level = 4 if achilles else 4
+            if MinorDigitSurgery(notes):
+                return _rule_out(0, "minor_digit_surgery_returned", row)
+            if "core muscle" in notes_l or "groin" in notes_l:
+                return _rule_out(3, "core_muscle_surgery_returned_medium", row)
+            if "wrist" in notes_l:
+                return _rule_out(3, "wrist_surgery_returned_medium", row)
+            level, branch = 4, "in_season_severe_returned_with_surgery"
         else:
-            # Prior in-season severe, no procedure, returned: healed, no carryover; risk = 0
-            # (e.g. Tyler Herro Jan Achilles; no new injury news at/near training camp/October)
-            level = 0
+            level, branch = 0, "in_season_severe_returned_no_surgery_healed"
     elif inc and severe and not returned:
-        # Season-ending WITHOUT procedure: moderate (e.g. Zion hamstring) – not same as procedure
         if not surgery:
-            level = 3
+            elapsed = _days_to_preseason_ref(row)
+            if out_for_season:
+                if elapsed is not None and elapsed < RECENT_OUT_FOR_SEASON_MAX_DAYS:
+                    return _rule_out(5, "recent_out_for_season_no_surgery", row)
+                return _rule_out(0, "generic_out_for_season_no_surgery", row)
+            if _healed_before_draft(row, SOFT_TISSUE_NO_SURGERY_HEAL_MIN_DAYS):
+                return _rule_out(0, "prior_severe_no_surgery_healed_by_draft", row)
+            level, branch = 3, "in_season_severe_not_returned_no_surgery"
         else:
             if achilles:
-                level = 5  # Achilles: most severe, always certain impact
-            elif acl_or_similar:
-                # ACL ~9–12 month recovery. Procedure early (Jan–May): 9 mo = Oct–Feb → bad for next season (5).
-                # Procedure late prior season (Oct–Nov): 9 mo = July–Aug → slightly less (4).
+                level, branch = 5, "in_season_severe_not_returned_achilles_surgery"
+            elif acl_or_similar or patella_torn:
                 level = 4 if month in {10, 11} else 5
+                branch = "in_season_severe_not_returned_acl_late" if level == 4 else "in_season_severe_not_returned_acl_early"
+            elif out_for_season and "knee" in notes_l:
+                return _rule_out(5, "in_season_ofs_knee_surgery", row)
             else:
-                level = 4
+                level, branch = 4, "in_season_severe_not_returned_other_surgery"
+    elif inc and not severe and surgery:
+        return _rule_out(2, "in_season_surgery_mild", row)
     elif inc and not severe and returned:
-        level = 1
+        level, branch = 1, "in_season_mild_returned"
     elif inc and not severe and not returned:
-        level = 2
+        if _healed_before_draft(row, SOFT_TISSUE_MILD_HEAL_MIN_DAYS):
+            return _rule_out(0, "prior_mild_healed_by_draft", row)
+        level, branch = 2, "in_season_mild_not_returned"
 
-    dlt = RISK_LEVEL_DELTAS[level]
-    return (float(dlt[0]), float(dlt[1]), float(dlt[2]), level)
+    p, m, e = _deltas_for_level(level)
+    return (p, m, e, level, branch, rule_reason_text(branch, row))
 
 
 def add_rule_probabilities_to_facts(
@@ -452,6 +690,9 @@ def add_rule_probabilities_to_facts(
     facts_df["minutes_delta"] = [p[1] for p in probs]
     facts_df["extra_miss"] = [p[2] for p in probs]
     facts_df["risk_level"] = [p[3] for p in probs]
+    facts_df["rule_branch"] = [p[4] for p in probs]
+    facts_df["rule_reason"] = [p[5] for p in probs]
+    facts_df["days_to_preseason_ref"] = facts_df["_days_from_injury_event_to_ps_ref"]
     return facts_df.drop(columns=["_days_from_injury_event_to_ps_ref"], errors="ignore")
 
 
@@ -500,6 +741,62 @@ def filter_for_preseason_prediction(
 # Aggregate per player for ML features (single output file)
 # ---------------------------------------------------------------------------
 
+def build_injury_events_detail(
+    csv_path: str | Path,
+    target_season_end_year: int,
+    processed_dir: str | Path | None = None,
+) -> pd.DataFrame:
+    """
+    Per IL event after FOPC rules (before player aggregation).
+
+    Use this to audit why a player got injury_* deltas in the modeling dataset:
+    each row has notes, surgery/severe flags, risk_level, and the three signed deltas.
+    """
+    facts = load_injury_facts(csv_path)
+    facts = filter_for_preseason_prediction(facts, target_season_end_year)
+    facts = add_rule_probabilities_to_facts(facts, target_season_end_year)
+    facts = facts[facts["risk_level"] > 0].copy()
+
+    if processed_dir is not None:
+        mapping = build_player_id_mapping(processed_dir)
+        facts = add_player_ids_to_facts(facts, mapping)
+
+    facts["_offseason_surgery_near_camp"] = (
+        facts["off_season"] & facts["near_training_camp"] & facts["has_surgery"]
+    ).astype(int)
+    facts["target_season"] = int(target_season_end_year)
+
+    detail_cols = [
+        "PLAYER_ID",
+        "player",
+        "team",
+        "date",
+        "notes",
+        "off_season",
+        "in_season",
+        "near_training_camp",
+        "has_surgery",
+        "severe",
+        "returned",
+        "days_missed",
+        "games_missed",
+        "activation_found",
+        "production_delta",
+        "minutes_delta",
+        "extra_miss",
+        "risk_level",
+        "rule_branch",
+        "rule_reason",
+        "days_to_preseason_ref",
+        "_offseason_surgery_near_camp",
+        "target_season",
+    ]
+    for col in detail_cols:
+        if col not in facts.columns:
+            facts[col] = np.nan
+    return facts[detail_cols].copy()
+
+
 def build_injury_rule_features(
     csv_path: str | Path,
     target_season_end_year: int,
@@ -519,23 +816,11 @@ def build_injury_rule_features(
       off-season/pre-season (Jun 1 – Oct 19) are used. Injuries older than one
       season are excluded.
     processed_dir: if provided, adds PLAYER_ID via game_level_dataset_*.csv mapping.
+
+    For event-level audit rows (notes, risk_level per IL stint), see
+    ``build_injury_events_detail`` and ``injury_fopc_events_{year}.csv``.
     """
-    facts = load_injury_facts(csv_path)
-    facts = filter_for_preseason_prediction(facts, target_season_end_year)
-    facts = add_rule_probabilities_to_facts(facts, target_season_end_year)
-
-    # Exclude Level 0 events (prior in-season severe, no procedure, returned – no carryover)
-    # Players whose only qualifying injuries are Level 0 won't appear in the output.
-    facts = facts[facts["risk_level"] > 0].copy()
-
-    if processed_dir is not None:
-        mapping = build_player_id_mapping(processed_dir)
-        facts = add_player_ids_to_facts(facts, mapping)
-
-    facts["_offseason_surgery_near_camp"] = (
-        facts["off_season"] & facts["near_training_camp"] & facts["has_surgery"]
-    ).astype(int)
-
+    facts = build_injury_events_detail(csv_path, target_season_end_year, processed_dir)
     facts = facts.dropna(subset=["PLAYER_ID"]).copy()
     facts["PLAYER_ID"] = pd.to_numeric(facts["PLAYER_ID"], errors="coerce").astype(int)
 
@@ -553,12 +838,43 @@ def build_injury_rule_features(
         activation_found_rate=("activation_found", "mean"),
     )
 
+    def _join_notes(series: pd.Series) -> str:
+        parts = [str(x).strip() for x in series if str(x).strip()]
+        return " || ".join(parts)[:2000]
+
+    def _join_branches(series: pd.Series) -> str:
+        return " | ".join(sorted({str(x) for x in series if str(x).strip()}))
+
+    def _join_reasons(series: pd.Series) -> str:
+        parts = [str(x).strip() for x in series if str(x).strip()]
+        return " || ".join(parts)[:3000]
+
+    audit = facts.groupby("PLAYER_ID", as_index=False).agg(
+        injury_event_notes=("notes", _join_notes),
+        injury_rule_branches=("rule_branch", _join_branches),
+        injury_rule_reasons=("rule_reason", _join_reasons),
+        PLAYER_NAME=("player", "first"),
+    )
+
     agg = facts.groupby("PLAYER_ID", as_index=False).agg(**agg_spec)
+    agg = agg.merge(audit, on="PLAYER_ID", how="left")
     agg["season"] = int(target_season_end_year)
+
+    if processed_dir is not None:
+        mapping = build_player_id_mapping(processed_dir)
+        canon = dict(zip(mapping["PLAYER_ID"], mapping["PLAYER_NAME"].astype(str)))
+        agg["PLAYER_NAME"] = agg["PLAYER_ID"].map(canon).fillna(agg["PLAYER_NAME"])
 
     _dur = ["days_missed_total", "days_missed_max", "games_missed_total", "games_missed_max"]
     agg[_dur] = agg[_dur].fillna(0.0)
-    return agg
+    agg["injury_event_notes"] = agg["injury_event_notes"].fillna("")
+    agg["injury_rule_branches"] = agg["injury_rule_branches"].fillna("")
+    agg["injury_rule_reasons"] = agg["injury_rule_reasons"].fillna("")
+    agg["PLAYER_NAME"] = agg["PLAYER_NAME"].fillna("")
+
+    lead = ["PLAYER_ID", "PLAYER_NAME", "season"]
+    rest = [c for c in agg.columns if c not in lead]
+    return agg[lead + rest]
 
 
 # ---------------------------------------------------------------------------
@@ -572,13 +888,24 @@ if __name__ == "__main__":
     processed_dir = root / "data" / "processed"
     csv_path = Path(sys.argv[1]) if len(sys.argv) > 1 else default_csv
     target_year = int(sys.argv[2]) if len(sys.argv) > 2 else 2023
+    proc = processed_dir if processed_dir.exists() else None
+    events = build_injury_events_detail(
+        csv_path,
+        target_season_end_year=target_year,
+        processed_dir=proc,
+    )
+    events_path = root / "data" / "processed" / f"injury_fopc_events_{target_year}.csv"
+    events_path.parent.mkdir(parents=True, exist_ok=True)
+    events.to_csv(events_path, index=False)
+    print(f"Saved per-event detail (notes + rule_branch): {events_path} ({len(events)} IL rows)")
+
     features = build_injury_rule_features(
         csv_path,
         target_season_end_year=target_year,
-        processed_dir=processed_dir if processed_dir.exists() else None,
+        processed_dir=proc,
     )
     out_path = root / "data" / "processed" / f"injury_fopc_features_{target_year}.csv"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
     features.to_csv(out_path, index=False)
-    print(f"Saved: {out_path}")
-    print(f"  (pre-season + prior-season severe/surgery, target {target_year}-{target_year + 1})")
+    print(f"Saved per-player aggregates: {out_path} ({len(features)} players)")
+    print("  Columns injury_rule_reasons + injury_event_notes summarize qualifying IL stints.")
+    print(f"  Target season {target_year}-{target_year + 1}; open {events_path.name} for full notes per stint.")

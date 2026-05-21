@@ -1,64 +1,130 @@
 {
+  "git_commit": "b7d350a366cb194ff130bd9fb9fc170f0dd05ab2",
+  "training_date": "2026-05-17T21:11:55.819960+00:00",
   "n_training_rows": 797,
-  "n_features": 14,
+  "n_features": 22,
+  "feature_count": 22,
   "feature_cols": [
-    "games_played_prior",
-    "minutes_per_game_prior",
-    "fantasy_pts_per_minute_prior",
-    "injury_production_delta",
-    "injury_minutes_delta",
-    "injury_extra_miss",
+    "gp_lag1",
+    "gp_lag2",
+    "gp_lag3",
+    "mpg_lag1",
+    "mpg_lag2",
+    "mpg_lag3",
+    "fpm_lag1",
+    "fpm_lag2",
+    "fpm_lag3",
+    "gp_trend",
+    "gp_std_3yr",
+    "mpg_trend",
+    "fpm_trend",
     "age_production_delta",
     "age_minutes_delta",
     "mv_prod_delta",
     "mv_mins_delta",
+    "rotation_certainty",
     "days_missed_total",
     "days_missed_max",
     "games_missed_total",
     "games_missed_max"
   ],
+  "injury_fopc_mode": "posthoc",
   "games_played_head": "prior_plus_residual_clip82",
+  "cv_type": "temporal_expanding",
+  "gp_prior_type": "blended_3yr_weighted",
+  "lag_feature_coverage": {
+    "gp_lag1_notna": 787,
+    "gp_lag1_nonzero": 787,
+    "gp_lag2_notna": 532,
+    "gp_lag2_nonzero": 532,
+    "gp_lag3_notna": 323,
+    "gp_lag3_nonzero": 323
+  },
   "in_sample": {
     "games_played": {
-      "r2": 0.835318182568147,
-      "mae": 4.836888331242158,
-      "rmse": 6.499010637956443
+      "r2": 0.9049910710173182,
+      "mae": 3.243412797992472,
+      "rmse": 4.936357828123614
     },
     "minutes_per_game": {
-      "r2": 0.9489084685408801,
-      "mae": 1.2677518764125877,
-      "rmse": 1.6898476923112917
+      "r2": 0.9749725417914074,
+      "mae": 0.8003712425206205,
+      "rmse": 1.1827187313353937
     },
     "fantasy_pts_per_minute": {
-      "r2": 0.9681874222224047,
-      "mae": 0.03389699841149431,
-      "rmse": 0.04346788048051673
+      "r2": 0.9821097726975616,
+      "mae": 0.023147240799159405,
+      "rmse": 0.032596949732502704
     }
   },
-  "cv_5fold": {
+  "cv_temporal": {
     "games_played": {
-      "cv_mae_mean": 12.790534591194968,
-      "cv_mae_std": 0.49430852231954087,
-      "cv_r2_mean": -0.11681742001181003,
-      "cv_r2_std": 0.05134605398546048
+      "cv_mae_mean": 14.542318084972115,
+      "cv_mae_std": 0.7601388052739145,
+      "cv_r2_mean": -0.36533639065496276,
+      "cv_r2_std": 0.20339333599715462
     },
     "minutes_per_game": {
-      "cv_mae_mean": 3.67187438657635,
-      "cv_mae_std": 0.33558411936618465,
-      "cv_r2_mean": 0.5655871558967425,
-      "cv_r2_std": 0.08145376731840573
+      "cv_mae_mean": 3.491367781257003,
+      "cv_mae_std": 0.10211538848634201,
+      "cv_r2_mean": 0.6126941123737139,
+      "cv_r2_std": 0.04098367861280357
     },
     "fantasy_pts_per_minute": {
-      "cv_mae_mean": 0.09306847573757789,
-      "cv_mae_std": 0.006409808965162158,
-      "cv_r2_mean": 0.7560845490908437,
-      "cv_r2_std": 0.045900624546414005
+      "cv_mae_mean": 0.09311771044763124,
+      "cv_mae_std": 0.00275162271188734,
+      "cv_r2_mean": 0.7253457780973407,
+      "cv_r2_std": 0.03337582735935969
     }
   },
-  "rf_prediction_comparison_2024": {
-    "games_played_corr_xgb_rf": 0.740237097426804,
-    "minutes_per_game_corr_xgb_rf": 0.9515503720312728,
-    "fantasy_pts_per_minute_corr_xgb_rf": 0.9597765224882011
+  "per_season_cv": {
+    "2021": {
+      "mae_gp": 14.04945054945055,
+      "r2_gp": -0.6092868432995819,
+      "mae_mpg": 3.5270687108054415,
+      "r2_mpg": 0.5815237219754117,
+      "mae_fpm": 0.0939583214707892,
+      "r2_fpm": 0.7480641681472596
+    },
+    "2022": {
+      "mae_gp": 15.616113744075829,
+      "r2_gp": -0.37534376236338307,
+      "mae_mpg": 3.594700696410099,
+      "r2_mpg": 0.5859614869677177,
+      "mae_fpm": 0.09598787164362892,
+      "r2_fpm": 0.678156081498478
+    },
+    "2023": {
+      "mae_gp": 13.961389961389962,
+      "r2_gp": -0.11137856630192333,
+      "mae_mpg": 3.3523339365554694,
+      "r2_mpg": 0.6705971281780123,
+      "mae_fpm": 0.0894069382284756,
+      "r2_fpm": 0.7498170846462844
+    }
   },
-  "predictions_file": "C:\\Users\\cincy\\Documents\\nba_fantasy_model\\data\\processed\\xgb_model_predictions_2024-NEW.csv"
+  "cv_folds": [
+    {
+      "validation_season": "2021",
+      "train_rows": 145,
+      "validation_rows": 182
+    },
+    {
+      "validation_season": "2022",
+      "train_rows": 327,
+      "validation_rows": 211
+    },
+    {
+      "validation_season": "2023",
+      "train_rows": 538,
+      "validation_rows": 259
+    }
+  ],
+  "rf_prediction_comparison_2024": {
+    "games_played_corr_xgb_rf": 0.783854859842789,
+    "minutes_per_game_corr_xgb_rf": 0.9439390134269503,
+    "fantasy_pts_per_minute_corr_xgb_rf": 0.8903282042377063
+  },
+  "predictions_file": "C:\\Users\\cincy\\Documents\\nba_fantasy_model\\data\\processed\\xgb_model_predictions_2024-posthoc-injury.csv",
+  "canonical_predictions_file": "C:\\Users\\cincy\\Documents\\nba_fantasy_model\\data\\processed\\xgb_model_predictions_2024.csv"
 }

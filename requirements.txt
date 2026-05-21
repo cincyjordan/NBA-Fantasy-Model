@@ -7,6 +7,8 @@ nba_api
 basketball_reference_scraper
 requests
 beautifulsoup4
+lxml
+newspaper3k
 lifelines
 jupyter
 tqdm
@@ -15,3 +17,4 @@ cloudscraper
 playwright
 pro_sports_transactions
 browser_cookie3
+shap

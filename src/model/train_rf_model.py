@@ -36,11 +36,18 @@ GAMES_PLAYED_USE_PRIOR_RESIDUAL = os.environ.get("GP_PRIOR_RESIDUAL", "1").lower
     "no",
 )
 GP_COL = "games_played"
-GP_PRIOR_COL = "games_played_prior"
+GP_PRIOR_COL = "gp_prior_blended"
 
 
-def _reconstruct_gp(X: pd.DataFrame, delta: np.ndarray) -> np.ndarray:
-    prior = X[GP_PRIOR_COL].to_numpy(dtype=float)
+def _require_columns(df: pd.DataFrame, cols: list[str], *, path: Path, purpose: str) -> None:
+    missing = [c for c in cols if c not in df.columns]
+    if missing:
+        raise KeyError(f"{path} is missing {missing}; required for {purpose}. Rebuild with build_modeling_dataset.py.")
+
+
+def _reconstruct_gp(context: pd.DataFrame, delta: np.ndarray) -> np.ndarray:
+    _require_columns(context, [GP_PRIOR_COL], path=Path("<in-memory>"), purpose="GP residual reconstruction")
+    prior = context[GP_PRIOR_COL].to_numpy(dtype=float)
     out = prior + np.asarray(delta, dtype=float)
     return np.clip(np.round(out), 0.0, 82.0)
 
@@ -49,19 +56,25 @@ def build_rf(random_state: int = 42) -> RandomForestRegressor:
     return RandomForestRegressor(random_state=random_state, n_estimators=100, n_jobs=-1)
 
 
-def load_training_data(processed_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+def load_training_data(processed_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     path = processed_dir / "modeling_training_data.csv"
     if not path.exists():
         raise FileNotFoundError(f"Run build_modeling_dataset.py first: {path}")
     df = pd.read_csv(path)
+    _require_columns(df, FEATURE_COLS, path=path, purpose="RandomForest model features")
+    _require_columns(df, TARGET_COLS, path=path, purpose="model targets")
+    if GAMES_PLAYED_USE_PRIOR_RESIDUAL:
+        _require_columns(df, [GP_PRIOR_COL], path=path, purpose="GP residual reconstruction")
     X = df[FEATURE_COLS].copy()
     y = df[TARGET_COLS].copy()
-    return X, y
+    context = df[[GP_PRIOR_COL]].copy()
+    return X, y, context
 
 
 def train_models(
     X: pd.DataFrame,
     y: pd.DataFrame,
+    context: pd.DataFrame,
     model_dir: Path,
     random_state: int = 42,
 ) -> dict[str, RandomForestRegressor]:
@@ -70,7 +83,7 @@ def train_models(
     for col in TARGET_COLS:
         reg = build_rf(random_state=random_state)
         if col == GP_COL and GAMES_PLAYED_USE_PRIOR_RESIDUAL:
-            y_fit = y[col] - X[GP_PRIOR_COL]
+            y_fit = y[col] - context[GP_PRIOR_COL]
         else:
             y_fit = y[col]
         reg.fit(X, y_fit)
@@ -83,12 +96,13 @@ def evaluate_in_sample(
     models: dict[str, RandomForestRegressor],
     X: pd.DataFrame,
     y: pd.DataFrame,
+    context: pd.DataFrame,
 ) -> dict[str, dict[str, float]]:
     out: dict[str, dict[str, float]] = {}
     for col in TARGET_COLS:
         raw = models[col].predict(X)
         if col == GP_COL and GAMES_PLAYED_USE_PRIOR_RESIDUAL:
-            pred = _reconstruct_gp(X, raw)
+            pred = _reconstruct_gp(context, raw)
         else:
             pred = raw
         out[col] = {
@@ -102,6 +116,7 @@ def evaluate_in_sample(
 def _evaluate_cv_gp_residual(
     X: pd.DataFrame,
     y_gp: pd.Series,
+    context: pd.DataFrame,
     random_state: int = 42,
 ) -> dict[str, float]:
     kf = KFold(n_splits=5, shuffle=True, random_state=random_state)
@@ -109,12 +124,13 @@ def _evaluate_cv_gp_residual(
     r2s: list[float] = []
     for train_idx, test_idx in kf.split(X):
         X_tr, X_te = X.iloc[train_idx], X.iloc[test_idx]
-        y_tr = y_gp.iloc[train_idx] - X_tr[GP_PRIOR_COL]
+        ctx_tr, ctx_te = context.iloc[train_idx], context.iloc[test_idx]
+        y_tr = y_gp.iloc[train_idx] - ctx_tr[GP_PRIOR_COL]
         y_te_actual = y_gp.iloc[test_idx]
         reg = build_rf(random_state=random_state)
         reg.fit(X_tr, y_tr)
         delta_te = reg.predict(X_te)
-        pred_te = _reconstruct_gp(X_te, delta_te)
+        pred_te = _reconstruct_gp(ctx_te, delta_te)
         maes.append(mean_absolute_error(y_te_actual, pred_te))
         r2s.append(r2_score(y_te_actual, pred_te))
     return {
@@ -125,12 +141,17 @@ def _evaluate_cv_gp_residual(
     }
 
 
-def evaluate_cv(X: pd.DataFrame, y: pd.DataFrame, random_state: int = 42) -> dict[str, dict[str, float]]:
+def evaluate_cv(
+    X: pd.DataFrame,
+    y: pd.DataFrame,
+    context: pd.DataFrame,
+    random_state: int = 42,
+) -> dict[str, dict[str, float]]:
     cv = KFold(n_splits=5, shuffle=True, random_state=random_state)
     out: dict[str, dict[str, float]] = {}
     for col in TARGET_COLS:
         if col == GP_COL and GAMES_PLAYED_USE_PRIOR_RESIDUAL:
-            out[col] = _evaluate_cv_gp_residual(X, y[col], random_state=random_state)
+            out[col] = _evaluate_cv_gp_residual(X, y[col], context, random_state=random_state)
             continue
         reg = build_rf(random_state=random_state)
         scores = cross_validate(
@@ -157,7 +178,11 @@ def predict_from_file(
     if not predict_csv.exists():
         raise FileNotFoundError(f"Predict input not found: {predict_csv}")
     df = pd.read_csv(predict_csv)
+    _require_columns(df, FEATURE_COLS, path=predict_csv, purpose="RandomForest prediction features")
+    if GAMES_PLAYED_USE_PRIOR_RESIDUAL:
+        _require_columns(df, [GP_PRIOR_COL], path=predict_csv, purpose="GP residual reconstruction")
     X = df[FEATURE_COLS].copy()
+    context = df[[GP_PRIOR_COL]].copy()
     id_cols = [c for c in ("PLAYER_ID", "PLAYER_NAME") if c in df.columns]
     out = df[id_cols].copy() if id_cols else pd.DataFrame()
     if "PLAYER_ID" not in out.columns:
@@ -169,7 +194,7 @@ def predict_from_file(
         reg = joblib.load(mp)
         raw = reg.predict(X)
         if col == GP_COL and GAMES_PLAYED_USE_PRIOR_RESIDUAL:
-            out[f"pred_{col}"] = _reconstruct_gp(X, raw)
+            out[f"pred_{col}"] = _reconstruct_gp(context, raw)
         else:
             out[f"pred_{col}"] = raw
     return out
@@ -229,17 +254,17 @@ def main() -> None:
         print(f"Predict-only: wrote {pred_path} ({len(pred_df)} rows)")
         return
 
-    X, y = load_training_data(processed_dir)
+    X, y, context = load_training_data(processed_dir)
     print(
         f"Training RandomForest: {len(X)} samples, {len(FEATURE_COLS)} features; "
         f"GP mode={'prior+residual' if GAMES_PLAYED_USE_PRIOR_RESIDUAL else 'direct'}"
     )
 
-    models = train_models(X, y, model_dir, random_state=args.random_state)
+    models = train_models(X, y, context, model_dir, random_state=args.random_state)
     print("Fitted RF models (one per target).")
 
-    in_sample = evaluate_in_sample(models, X, y)
-    cv_metrics = evaluate_cv(X, y, random_state=args.random_state)
+    in_sample = evaluate_in_sample(models, X, y, context)
+    cv_metrics = evaluate_cv(X, y, context, random_state=args.random_state)
 
     pred_df = predict_from_file(predict_input, model_dir)
     pred_path.parent.mkdir(parents=True, exist_ok=True)
