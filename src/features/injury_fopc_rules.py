@@ -884,7 +884,7 @@ def build_injury_rule_features(
 if __name__ == "__main__":
     import sys
     root = Path(__file__).resolve().parents[2]
-    default_csv = root / "nba_injuries_2018_2023.csv"
+    default_csv = root / "data" / "external" / "nba_injuries_2018_2023.csv"
     processed_dir = root / "data" / "processed"
     csv_path = Path(sys.argv[1]) if len(sys.argv) > 1 else default_csv
     target_year = int(sys.argv[2]) if len(sys.argv) > 2 else 2023

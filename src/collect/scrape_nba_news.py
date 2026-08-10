@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
 import csv
 
-OUTPUT_FILE = "nba_injuries_2018_2023_2.csv"
+OUTPUT_FILE = "data/external/nba_injuries_2018_2023_2.csv"
 
 START_DATE = "2022-03-05"
 END_DATE = "2023-10-23"

@@ -15,7 +15,7 @@ from injury_fopc_rules import (  # noqa: E402
     load_injury_facts,
 )
 
-INJ_PATH = ROOT / "nba_injuries_2018_2023.csv"
+INJ_PATH = ROOT / "data/external/nba_injuries_2018_2023.csv"
 BEAT_PATH = ROOT / "data/raw/beat_writer_articles.csv"
 PROC = ROOT / "data/processed"
 

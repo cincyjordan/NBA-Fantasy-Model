@@ -15,6 +15,7 @@ tqdm
 nbainjuries
 cloudscraper
 playwright
+playwright-stealth
 pro_sports_transactions
 browser_cookie3
 shap

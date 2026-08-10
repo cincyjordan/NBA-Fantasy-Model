@@ -31,7 +31,7 @@ def _load_events(injury_year: int) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(
             f"Missing {path}. Run:\n"
-            f"  python src/features/injury_fopc_rules.py nba_injuries_2018_2023.csv {injury_year}"
+            f"  python src/features/injury_fopc_rules.py data/external/nba_injuries_2018_2023.csv {injury_year}"
         )
     return pd.read_csv(path)
 

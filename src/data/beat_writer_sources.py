@@ -1,8 +1,8 @@
 """
-Registry of verified free NBA beat writers for preseason article collection.
+Registry of verified free NBA beat writers for the 2023-24 preseason scrape.
 
-Each entry maps a writer to an author/listing URL and the seasons they were active
-at that outlet during the 2019-2024 collection window.
+Each entry maps a writer to an author/listing URL during July–October 2023.
+All entries use seasons_active=[2023] for the focused Aug 1 – Oct 20, 2023 window.
 """
 
 from __future__ import annotations
@@ -15,7 +15,15 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "hawks.com",
         "author_url": "https://www.nba.com/hawks/news",
         "outlet_type": "team_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
+    },
+    {
+        "team": "Atlanta Hawks",
+        "writer": "Sarah K Spencer",
+        "outlet": "AJC",
+        "author_url": "https://www.ajc.com/sports/atlanta-hawks/",
+        "outlet_type": "local_newspaper",
+        "seasons_active": [2023],
     },
     # Boston Celtics
     {
@@ -24,15 +32,15 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "NBC Sports Boston",
         "author_url": "https://www.nbcsportsboston.com/author/chris-forsberg/",
         "outlet_type": "nbc_regional",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Boston Celtics",
-        "writer": "Jay King",
-        "outlet": "MassLive",
-        "author_url": "https://www.masslive.com/celtics/",
+        "writer": "Gary Washburn",
+        "outlet": "Boston Globe",
+        "author_url": "https://www.bostonglobe.com/author/gary-washburn/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021],
+        "seasons_active": [2023],
     },
     # Brooklyn Nets
     {
@@ -41,15 +49,15 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "NY Post",
         "author_url": "https://nypost.com/author/brian-lewis/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Brooklyn Nets",
-        "writer": "Erik Slater",
-        "outlet": "ClutchPoints",
-        "author_url": "https://clutchpoints.com/author/erik-slater",
-        "outlet_type": "free_sports_site",
-        "seasons_active": [2021, 2022, 2023, 2024],
+        "writer": "Kristian Winfield",
+        "outlet": "NY Daily News",
+        "author_url": "https://www.nydailynews.com/author/kristian-winfield/",
+        "outlet_type": "local_newspaper",
+        "seasons_active": [2023],
     },
     # Charlotte Hornets
     {
@@ -58,7 +66,15 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Charlotte Observer",
         "author_url": "https://www.charlotteobserver.com/sports/nba/charlotte-hornets/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
+    },
+    {
+        "team": "Charlotte Hornets",
+        "writer": "Rod Boone",
+        "outlet": "Hornets.com",
+        "author_url": "https://www.nba.com/hornets/news",
+        "outlet_type": "team_site",
+        "seasons_active": [2023],
     },
     # Chicago Bulls
     {
@@ -67,7 +83,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "NBC Sports Chicago",
         "author_url": "https://www.nbcsportschicago.com/author/k-c-johnson/",
         "outlet_type": "nbc_regional",
-        "seasons_active": [2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Chicago Bulls",
@@ -75,7 +91,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Chicago Sun-Times",
         "author_url": "https://chicago.suntimes.com/author/joe-cowley",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # Cleveland Cavaliers
     {
@@ -84,24 +100,32 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Cleveland Plain Dealer",
         "author_url": "https://www.cleveland.com/staff/cfedor/posts.html",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
+    },
+    {
+        "team": "Cleveland Cavaliers",
+        "writer": "Chris Walder",
+        "outlet": "Cleveland Banner",
+        "author_url": "https://www.clevelandbanner.com/sports/cavaliers/",
+        "outlet_type": "local_newspaper",
+        "seasons_active": [2023],
     },
     # Detroit Pistons
-    {
-        "team": "Detroit Pistons",
-        "writer": "Coty Davis",
-        "outlet": "Detroit Free Press",
-        "author_url": "https://www.freep.com/staff/4406461002/coty-davis/",
-        "outlet_type": "local_newspaper",
-        "seasons_active": [2022, 2023, 2024],
-    },
     {
         "team": "Detroit Pistons",
         "writer": "Rod Beard",
         "outlet": "Detroit News",
         "author_url": "https://www.detroitnews.com/staff/5129695002/rod-beard/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
+    },
+    {
+        "team": "Detroit Pistons",
+        "writer": "Coty Davis",
+        "outlet": "Detroit Free Press",
+        "author_url": "https://www.freep.com/staff/4406461002/coty-davis/",
+        "outlet_type": "local_newspaper",
+        "seasons_active": [2023],
     },
     # Indiana Pacers
     {
@@ -110,7 +134,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Indianapolis Star",
         "author_url": "https://www.indystar.com/staff/4406308002/dustin-dopirak/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Indiana Pacers",
@@ -118,7 +142,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Fieldhouse Files",
         "author_url": "https://scottagness.substack.com/",
         "outlet_type": "substack",
-        "seasons_active": [2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # Miami Heat
     {
@@ -127,15 +151,15 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Sun Sentinel",
         "author_url": "https://www.sun-sentinel.com/author/ira-winderman/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Miami Heat",
-        "writer": "Brady Hawk",
-        "outlet": "5 Reasons Sports",
-        "author_url": "https://www.5reasonssports.com/author/bradyhawk/",
-        "outlet_type": "free_sports_site",
-        "seasons_active": [2021, 2022, 2023, 2024],
+        "writer": "Anthony Chiang",
+        "outlet": "Miami Herald",
+        "author_url": "https://www.miamiherald.com/sports/nba/miami-heat/",
+        "outlet_type": "local_newspaper",
+        "seasons_active": [2023],
     },
     # Milwaukee Bucks
     {
@@ -144,7 +168,15 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Milwaukee Journal Sentinel",
         "author_url": "https://www.jsonline.com/staff/6652045002/jim-owczarski/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
+    },
+    {
+        "team": "Milwaukee Bucks",
+        "writer": "Matt Velazquez",
+        "outlet": "Milwaukee Journal Sentinel",
+        "author_url": "https://www.jsonline.com/staff/6652073002/matt-velazquez/",
+        "outlet_type": "local_newspaper",
+        "seasons_active": [2023],
     },
     # New York Knicks
     {
@@ -153,7 +185,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Newsday",
         "author_url": "https://www.newsday.com/sports/basketball/knicks",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "New York Knicks",
@@ -161,7 +193,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "SNY",
         "author_url": "https://sny.tv/articles/author/ian-begley",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # Orlando Magic
     {
@@ -170,7 +202,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Orlando Sentinel",
         "author_url": "https://www.orlandosentinel.com/author/jason-beede/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Orlando Magic",
@@ -178,7 +210,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Orlando Sentinel",
         "author_url": "https://www.orlandosentinel.com/author/khobi-price/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # Philadelphia 76ers
     {
@@ -187,7 +219,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Philadelphia Inquirer",
         "author_url": "https://www.inquirer.com/author/pompey_keith/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Philadelphia 76ers",
@@ -195,7 +227,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "PhillyVoice",
         "author_url": "https://www.phillyvoice.com/author/kyle-neubeck/",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023],
+        "seasons_active": [2023],
     },
     # Toronto Raptors
     {
@@ -204,7 +236,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "TSN",
         "author_url": "https://www.tsn.ca/nba/raptors",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Toronto Raptors",
@@ -212,7 +244,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Toronto Star",
         "author_url": "https://www.thestar.com/sports/basketball/raptors/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # Washington Wizards
     {
@@ -221,7 +253,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "The National NBA",
         "author_url": "https://thenationalnba.com/author/benstandig/",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Washington Wizards",
@@ -229,7 +261,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Washington Post",
         "author_url": "https://www.washingtonpost.com/people/candace-buckner/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022],
+        "seasons_active": [2023],
     },
     # Dallas Mavericks
     {
@@ -238,7 +270,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Dallas Morning News",
         "author_url": "https://www.dallasnews.com/author/brad-townsend/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Dallas Mavericks",
@@ -246,7 +278,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Dallas Basketball",
         "author_url": "https://dallasbaskeball.net/author/grantafseth/",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # Denver Nuggets
     {
@@ -255,7 +287,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Denver Post",
         "author_url": "https://www.denverpost.com/author/mike-singer/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Denver Nuggets",
@@ -263,7 +295,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Denver Post",
         "author_url": "https://www.denverpost.com/author/bennett-durando/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # Golden State Warriors
     {
@@ -272,7 +304,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Warriors.com",
         "author_url": "https://www.nba.com/warriors/news",
         "outlet_type": "team_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Golden State Warriors",
@@ -280,7 +312,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "SF Chronicle",
         "author_url": "https://www.sfchronicle.com/author/connor-letourneau/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023],
+        "seasons_active": [2023],
     },
     # Houston Rockets
     {
@@ -289,7 +321,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Houston Chronicle",
         "author_url": "https://www.houstonchronicle.com/author/jonathan-feigen/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Houston Rockets",
@@ -297,7 +329,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Sports Radio 610",
         "author_url": "https://www.sportsradio610.com/author/adam-spolane/",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # LA Clippers
     {
@@ -306,7 +338,15 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "ClutchPoints",
         "author_url": "https://clutchpoints.com/author/tomer-azarly",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
+    },
+    {
+        "team": "LA Clippers",
+        "writer": "Joey Linn",
+        "outlet": "Sports Illustrated",
+        "author_url": "https://www.si.com/nba/clippers",
+        "outlet_type": "free_sports_site",
+        "seasons_active": [2023],
     },
     # LA Lakers
     {
@@ -315,15 +355,15 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Spectrum SportsNet",
         "author_url": "https://www.spectrumlocalnews.com/so-cal/sports/lakers",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "LA Lakers",
-        "writer": "Dave McMenamin",
-        "outlet": "ESPN",
-        "author_url": "https://www.espn.com/nba/team/_/name/lal/los-angeles-lakers",
-        "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020],
+        "writer": "Daniel Starkand",
+        "outlet": "Lakers Nation",
+        "author_url": "https://lakersnation.com/author/daniel-starkand/",
+        "outlet_type": "free_sports_site",
+        "seasons_active": [2023],
     },
     # Memphis Grizzlies
     {
@@ -332,7 +372,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Commercial Appeal",
         "author_url": "https://www.commercialappeal.com/staff/4406248002/damichael-cole/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Memphis Grizzlies",
@@ -340,7 +380,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Commercial Appeal",
         "author_url": "https://www.commercialappeal.com/staff/4406265002/drew-hill/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # Minnesota Timberwolves
     {
@@ -349,7 +389,15 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Star Tribune",
         "author_url": "https://www.startribune.com/chris-hine/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
+    },
+    {
+        "team": "Minnesota Timberwolves",
+        "writer": "Dane Moore",
+        "outlet": "Dane Moore NBA",
+        "author_url": "https://danemoorenba.substack.com/",
+        "outlet_type": "substack",
+        "seasons_active": [2023],
     },
     # New Orleans Pelicans
     {
@@ -358,15 +406,15 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Pelicans.com",
         "author_url": "https://www.nba.com/pelicans/news",
         "outlet_type": "team_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "New Orleans Pelicans",
-        "writer": "Will Guillory",
+        "writer": "Christian Clark",
         "outlet": "NOLA.com",
         "author_url": "https://www.nola.com/sports/pelicans/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # OKC Thunder
     {
@@ -375,7 +423,15 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Daily Thunder",
         "author_url": "https://dailythunder.com/author/brandonrahbar/",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
+    },
+    {
+        "team": "OKC Thunder",
+        "writer": "Rylan Stiles",
+        "outlet": "Locked On Thunder",
+        "author_url": "https://lockedonpodcasts.com/nba/thunder/",
+        "outlet_type": "free_sports_site",
+        "seasons_active": [2023],
     },
     # Phoenix Suns
     {
@@ -384,7 +440,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Arizona Republic",
         "author_url": "https://www.azcentral.com/staff/4406244002/duane-rankin/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Phoenix Suns",
@@ -392,7 +448,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "PHNX Sports",
         "author_url": "https://gophnx.com/author/gerald/",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # Portland Trail Blazers
     {
@@ -401,7 +457,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Blazers.com",
         "author_url": "https://www.nba.com/blazers/news",
         "outlet_type": "team_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Portland Trail Blazers",
@@ -409,7 +465,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Oregon Live",
         "author_url": "https://www.oregonlive.com/staff/afentress/posts.html",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # Sacramento Kings
     {
@@ -418,7 +474,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Sacramento Bee",
         "author_url": "https://www.sacbee.com/sports/nba/sacramento-kings/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Sacramento Kings",
@@ -426,7 +482,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "NBC Sports Bay Area",
         "author_url": "https://www.nbcsportsbayarea.com/nba/sacramento-kings/",
         "outlet_type": "nbc_regional",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # San Antonio Spurs
     {
@@ -435,7 +491,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "San Antonio Express-News",
         "author_url": "https://www.expressnews.com/author/jeff-mcdonald/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "San Antonio Spurs",
@@ -443,7 +499,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Project Spurs",
         "author_url": "https://www.projectspurs.com/author/paulgarcia/",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     # Utah Jazz
     {
@@ -452,7 +508,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "Salt Lake Tribune",
         "author_url": "https://www.sltrib.com/author/alarsen/",
         "outlet_type": "local_newspaper",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
     {
         "team": "Utah Jazz",
@@ -460,7 +516,7 @@ BEAT_WRITER_SOURCES: list[dict] = [
         "outlet": "KSL Sports",
         "author_url": "https://www.kslsports.com/author/sarah-todd/",
         "outlet_type": "free_sports_site",
-        "seasons_active": [2019, 2020, 2021, 2022, 2023, 2024],
+        "seasons_active": [2023],
     },
 ]
 
