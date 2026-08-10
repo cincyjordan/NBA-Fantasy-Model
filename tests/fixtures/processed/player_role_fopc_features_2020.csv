@@ -1,0 +1,4 @@
+PLAYER_ID,player_name,mv_prod_delta,mv_mins_delta,target_option_rank,target_season
+101,Alpha Player,0.0,0.0,1,2020
+102,Beta Player,-0.03,-0.04,3,2020
+103,Gamma Player,-0.06,-0.08,7,2020

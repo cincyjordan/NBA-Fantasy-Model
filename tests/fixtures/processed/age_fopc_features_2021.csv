@@ -1,0 +1,4 @@
+PLAYER_ID,PLAYER_NAME,age,age_production_delta,age_minutes_delta,season
+101,Alpha Player,31,-0.02,-0.03,2021
+102,Beta Player,27,0.0,0.0,2021
+103,Gamma Player,35,-0.08,-0.1,2021

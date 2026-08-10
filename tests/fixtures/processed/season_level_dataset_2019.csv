@@ -1,0 +1,4 @@
+PLAYER_ID,PLAYER_NAME,SEASON_ID,games_played,minutes_per_game,fantasy_pts_per_minute,total_minutes,total_fantasy_points
+101,Alpha Player,2018-19,70,30.0,1.0,2100.0,2100.0
+102,Beta Player,2018-19,60,25.0,0.9,1500.0,1350.0
+103,Gamma Player,2018-19,50,20.0,0.8,1000.0,800.0

@@ -1,0 +1,4 @@
+PLAYER_ID,PLAYER_NAME,SEASON_ID,games_played,minutes_per_game,fantasy_pts_per_minute,total_minutes,total_fantasy_points
+101,Alpha Player,2020-21,68,31.0,1.02,2108.0,2150.16
+102,Beta Player,2020-21,62,26.0,0.92,1612.0,1483.04
+103,Gamma Player,2020-21,45,18.0,0.78,810.0,631.8

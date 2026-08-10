@@ -1,0 +1,4 @@
+PLAYER_ID,PLAYER_NAME,season,injury_production_delta,injury_minutes_delta,injury_extra_miss,days_missed_total,days_missed_max,games_missed_total,games_missed_max
+101,Alpha Player,2020,0,0,0,0,0,0,0
+102,Beta Player,2020,-0.04,-0.06,0.1,22,15,11,7
+103,Gamma Player,2020,0,0,0,0,0,0,0
