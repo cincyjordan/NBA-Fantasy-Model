@@ -307,7 +307,7 @@ def _lag_feature_coverage(df: pd.DataFrame) -> dict[str, int]:
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
     processed_dir = root / "data" / "processed"
-    model_dir = processed_dir / "model"
+    model_dir = root / "models"
 
     X, y, context, train_df = load_training_data(processed_dir)
     print(f"Training XGBoost: {len(X)} samples, {len(MODEL_FEATURE_COLS)} features")
@@ -353,7 +353,8 @@ def main() -> None:
         "rf_prediction_comparison_2024": rf_comparison,
         "predictions_file": str(pred_path),
     }
-    metrics_path = processed_dir / "xgb_training_report.json"
+    metrics_path = root / "reports" / "xgb_training_report.json"
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
     metrics_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
     print(f"Saved predictions: {pred_path} ({len(pred_df)} players)")

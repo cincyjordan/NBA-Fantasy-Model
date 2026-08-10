@@ -1,0 +1,54 @@
+team,writer,outlet,outlet_type,author_url,season,article_count,status
+Atlanta Hawks,Kevin Chouinard,hawks.com,team_site,https://www.nba.com/hawks/news,2023,0,zero_articles
+Boston Celtics,Chris Forsberg,NBC Sports Boston,nbc_regional,https://www.nbcsportsboston.com/author/chris-forsberg/,2023,4,has_articles
+Boston Celtics,Jay King,MassLive,local_newspaper,https://www.masslive.com/celtics/,2023,0,inactive
+Brooklyn Nets,Brian Lewis,NY Post,local_newspaper,https://nypost.com/author/brian-lewis/,2023,0,zero_articles
+Brooklyn Nets,Erik Slater,ClutchPoints,free_sports_site,https://clutchpoints.com/author/erik-slater,2023,0,zero_articles
+Charlotte Hornets,Rick Bonnell,Charlotte Observer,local_newspaper,https://www.charlotteobserver.com/sports/nba/charlotte-hornets/,2023,0,zero_articles
+Chicago Bulls,KC Johnson,NBC Sports Chicago,nbc_regional,https://www.nbcsportschicago.com/author/k-c-johnson/,2023,1,has_articles
+Chicago Bulls,Joe Cowley,Chicago Sun-Times,local_newspaper,https://chicago.suntimes.com/author/joe-cowley,2023,0,zero_articles
+Cleveland Cavaliers,Chris Fedor,Cleveland Plain Dealer,local_newspaper,https://www.cleveland.com/staff/cfedor/posts.html,2023,0,zero_articles
+Detroit Pistons,Coty Davis,Detroit Free Press,local_newspaper,https://www.freep.com/staff/4406461002/coty-davis/,2023,0,zero_articles
+Detroit Pistons,Rod Beard,Detroit News,local_newspaper,https://www.detroitnews.com/staff/5129695002/rod-beard/,2023,0,zero_articles
+Indiana Pacers,Dustin Dopirak,Indianapolis Star,local_newspaper,https://www.indystar.com/staff/4406308002/dustin-dopirak/,2023,0,zero_articles
+Indiana Pacers,Scott Agness,Fieldhouse Files,substack,https://scottagness.substack.com/,2023,0,zero_articles
+Miami Heat,Ira Winderman,Sun Sentinel,local_newspaper,https://www.sun-sentinel.com/author/ira-winderman/,2023,0,zero_articles
+Miami Heat,Brady Hawk,5 Reasons Sports,free_sports_site,https://www.5reasonssports.com/author/bradyhawk/,2023,0,zero_articles
+Milwaukee Bucks,Jim Owczarski,Milwaukee Journal Sentinel,local_newspaper,https://www.jsonline.com/staff/6652045002/jim-owczarski/,2023,0,zero_articles
+New York Knicks,Steve Popper,Newsday,local_newspaper,https://www.newsday.com/sports/basketball/knicks,2023,0,zero_articles
+New York Knicks,Ian Begley,SNY,free_sports_site,https://sny.tv/articles/author/ian-begley,2023,0,zero_articles
+Orlando Magic,Jason Beede,Orlando Sentinel,local_newspaper,https://www.orlandosentinel.com/author/jason-beede/,2023,0,zero_articles
+Orlando Magic,Khobi Price,Orlando Sentinel,local_newspaper,https://www.orlandosentinel.com/author/khobi-price/,2023,0,zero_articles
+Philadelphia 76ers,Keith Pompey,Philadelphia Inquirer,local_newspaper,https://www.inquirer.com/author/pompey_keith/,2023,0,zero_articles
+Philadelphia 76ers,Kyle Neubeck,PhillyVoice,free_sports_site,https://www.phillyvoice.com/author/kyle-neubeck/,2023,0,zero_articles
+Toronto Raptors,Josh Lewenberg,TSN,free_sports_site,https://www.tsn.ca/nba/raptors,2023,2,has_articles
+Toronto Raptors,Doug Smith,Toronto Star,local_newspaper,https://www.thestar.com/sports/basketball/raptors/,2023,0,zero_articles
+Washington Wizards,Ben Standig,The National NBA,free_sports_site,https://thenationalnba.com/author/benstandig/,2023,0,zero_articles
+Washington Wizards,Candace Buckner,Washington Post,local_newspaper,https://www.washingtonpost.com/people/candace-buckner/,2023,0,inactive
+Dallas Mavericks,Brad Townsend,Dallas Morning News,local_newspaper,https://www.dallasnews.com/author/brad-townsend/,2023,0,zero_articles
+Dallas Mavericks,Grant Afseth,Dallas Basketball,free_sports_site,https://dallasbaskeball.net/author/grantafseth/,2023,0,zero_articles
+Denver Nuggets,Mike Singer,Denver Post,local_newspaper,https://www.denverpost.com/author/mike-singer/,2023,0,zero_articles
+Denver Nuggets,Bennett Durando,Denver Post,local_newspaper,https://www.denverpost.com/author/bennett-durando/,2023,0,zero_articles
+Golden State Warriors,Joe Viray,Warriors.com,team_site,https://www.nba.com/warriors/news,2023,0,zero_articles
+Golden State Warriors,Connor Letourneau,SF Chronicle,local_newspaper,https://www.sfchronicle.com/author/connor-letourneau/,2023,0,zero_articles
+Houston Rockets,Jonathan Feigen,Houston Chronicle,local_newspaper,https://www.houstonchronicle.com/author/jonathan-feigen/,2023,0,zero_articles
+Houston Rockets,Adam Spolane,Sports Radio 610,free_sports_site,https://www.sportsradio610.com/author/adam-spolane/,2023,0,zero_articles
+LA Clippers,Tomer Azarly,ClutchPoints,free_sports_site,https://clutchpoints.com/author/tomer-azarly,2023,0,zero_articles
+LA Lakers,Mike Trudell,Spectrum SportsNet,free_sports_site,https://www.spectrumlocalnews.com/so-cal/sports/lakers,2023,0,zero_articles
+LA Lakers,Dave McMenamin,ESPN,local_newspaper,https://www.espn.com/nba/team/_/name/lal/los-angeles-lakers,2023,0,inactive
+Memphis Grizzlies,Damichael Cole,Commercial Appeal,local_newspaper,https://www.commercialappeal.com/staff/4406248002/damichael-cole/,2023,0,zero_articles
+Memphis Grizzlies,Drew Hill,Commercial Appeal,local_newspaper,https://www.commercialappeal.com/staff/4406265002/drew-hill/,2023,0,zero_articles
+Minnesota Timberwolves,Chris Hine,Star Tribune,local_newspaper,https://www.startribune.com/chris-hine/,2023,0,zero_articles
+New Orleans Pelicans,Jim Eichenhofer,Pelicans.com,team_site,https://www.nba.com/pelicans/news,2023,0,zero_articles
+New Orleans Pelicans,Will Guillory,NOLA.com,local_newspaper,https://www.nola.com/sports/pelicans/,2023,0,zero_articles
+OKC Thunder,Brandon Rahbar,Daily Thunder,free_sports_site,https://dailythunder.com/author/brandonrahbar/,2023,0,zero_articles
+Phoenix Suns,Duane Rankin,Arizona Republic,local_newspaper,https://www.azcentral.com/staff/4406244002/duane-rankin/,2023,0,zero_articles
+Phoenix Suns,Gerald Bourguet,PHNX Sports,free_sports_site,https://gophnx.com/author/gerald/,2023,0,zero_articles
+Portland Trail Blazers,Casey Holdahl,Blazers.com,team_site,https://www.nba.com/blazers/news,2023,14,has_articles
+Portland Trail Blazers,Aaron Fentress,Oregon Live,local_newspaper,https://www.oregonlive.com/staff/afentress/posts.html,2023,0,zero_articles
+Sacramento Kings,Jason Anderson,Sacramento Bee,local_newspaper,https://www.sacbee.com/sports/nba/sacramento-kings/,2023,0,zero_articles
+Sacramento Kings,James Ham,NBC Sports Bay Area,nbc_regional,https://www.nbcsportsbayarea.com/nba/sacramento-kings/,2023,4,has_articles
+San Antonio Spurs,Jeff McDonald,San Antonio Express-News,local_newspaper,https://www.expressnews.com/author/jeff-mcdonald/,2023,0,zero_articles
+San Antonio Spurs,Paul Garcia,Project Spurs,free_sports_site,https://www.projectspurs.com/author/paulgarcia/,2023,0,zero_articles
+Utah Jazz,Andy Larsen,Salt Lake Tribune,local_newspaper,https://www.sltrib.com/author/alarsen/,2023,0,zero_articles
+Utah Jazz,Sarah Todd,KSL Sports,free_sports_site,https://www.kslsports.com/author/sarah-todd/,2023,0,zero_articles

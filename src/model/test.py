@@ -39,8 +39,8 @@ from train_xgb_model import (  # noqa: E402
 )
 
 PROCESSED = _REPO / "data" / "processed"
-MODEL_DIR = PROCESSED / "model"
-OUT_DIR = PROCESSED / "shap_diagnostics"
+MODEL_DIR = _REPO / "models"
+OUT_DIR = _REPO / "reports" / "shap_diagnostics"
 
 
 def _load_training() -> pd.DataFrame:

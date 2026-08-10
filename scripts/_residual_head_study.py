@@ -16,7 +16,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='repla
 
 ROOT      = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
-XLSX      = PROCESSED / "Draft_Projection_Accuracy.xlsx"
+XLSX      = ROOT / "data" / "benchmarks" / "Draft_Projection_Accuracy.xlsx"
 
 from build_modeling_dataset import LAG_COLS, FOPC_FEATURE_COLS
 FULL_FEATURES = LAG_COLS + FOPC_FEATURE_COLS

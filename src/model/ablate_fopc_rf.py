@@ -2,7 +2,7 @@
 RF ablation study for rank MAE on 2024 projections.
 
 Compares feature blocks on a fixed evaluation set using actual ranks from:
-data/processed/Draft_Projection_Accuracy.xlsx (XGBoost Model sheet).
+data/benchmarks/Draft_Projection_Accuracy.xlsx (XGBoost Model sheet).
 
 Feature variants (FOPC CSV columns — per-module deltas + injury burden):
 - core_priors_only
@@ -48,8 +48,8 @@ def _norm_name(name: str) -> str:
     return s
 
 
-def _load_actual_ranks(processed_dir: Path) -> pd.DataFrame:
-    path = processed_dir / "Draft_Projection_Accuracy.xlsx"
+def _load_actual_ranks(benchmarks_dir: Path) -> pd.DataFrame:
+    path = benchmarks_dir / "Draft_Projection_Accuracy.xlsx"
     df = pd.read_excel(path, sheet_name="XGBoost Model").iloc[:, :5].copy()
     df.columns = ["player", "projected_rank", "actual_rank", "rank_diff", "abs_diff"]
     df["actual_rank"] = pd.to_numeric(df["actual_rank"], errors="coerce")
@@ -108,7 +108,7 @@ def main() -> None:
 
     train_df = pd.read_csv(processed_dir / "modeling_training_data.csv")
     pred_df = pd.read_csv(processed_dir / "modeling_predict_2024.csv")
-    actual_df = _load_actual_ranks(processed_dir)
+    actual_df = _load_actual_ranks(root / "data" / "benchmarks")
 
     variants: list[tuple[str, list[str]]] = [
         ("core_priors_only", PRIOR_COLS),
@@ -137,7 +137,8 @@ def main() -> None:
         )
 
     out = pd.DataFrame(rows).sort_values("rank_mae", ascending=True).reset_index(drop=True)
-    out_path = processed_dir / "rf_fopc_ablation_rank_mae_2024.csv"
+    out_path = root / "reports" / "rf_fopc_ablation_rank_mae_2024.csv"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(out_path, index=False)
 
     print(out.to_string(index=False))

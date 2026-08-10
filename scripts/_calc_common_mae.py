@@ -3,7 +3,7 @@ import numpy as np
 import sys, io
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
-XLSX = 'data/processed/Draft_Projection_Accuracy.xlsx'
+XLSX = 'data/benchmarks/Draft_Projection_Accuracy.xlsx'
 LATEST_XGB = 'data/processed/xgb_model_predictions_2024.csv'
 
 def load_sheet(sheet, col_names):

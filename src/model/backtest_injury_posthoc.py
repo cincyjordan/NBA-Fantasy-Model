@@ -154,7 +154,8 @@ def main() -> None:
         print(f"  Rank Spearman      raw {rc_raw:.3f}  -> post-hoc {rc_adj:.3f}")
 
     if summary_rows:
-        out_path = processed / "injury_posthoc_backtest_2021_2023.csv"
+        out_path = _MODEL_DIR.parents[1] / "reports" / "injury_posthoc_backtest_2021_2023.csv"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
         pd.DataFrame(summary_rows).to_csv(out_path, index=False)
         print(f"\nWrote {out_path}")
 

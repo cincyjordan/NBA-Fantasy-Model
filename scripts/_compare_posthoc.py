@@ -2,7 +2,7 @@ import pandas as pd
 import sys, io
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
-XLSX = 'data/processed/Draft_Projection_Accuracy.xlsx'
+XLSX = 'data/benchmarks/Draft_Projection_Accuracy.xlsx'
 
 def load_sheet(sheet, col_names):
     raw = pd.read_excel(XLSX, sheet_name=sheet, header=None, skiprows=2)

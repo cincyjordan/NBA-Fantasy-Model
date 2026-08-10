@@ -42,7 +42,7 @@ from xgboost import XGBRegressor
 # ── Paths ─────────────────────────────────────────────────────────────────────
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
-XLSX = PROCESSED / "Draft_Projection_Accuracy.xlsx"
+XLSX = ROOT / "data" / "benchmarks" / "Draft_Projection_Accuracy.xlsx"
 
 TRAIN_CSV   = PROCESSED / "modeling_training_data.csv"
 PREDICT_CSV = PROCESSED / "modeling_predict_2024.csv"

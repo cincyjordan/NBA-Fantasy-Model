@@ -3,7 +3,7 @@ import numpy as np
 import sys, io
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
-XLSX = 'data/processed/Draft_Projection_Accuracy.xlsx'
+XLSX = 'data/benchmarks/Draft_Projection_Accuracy.xlsx'
 
 # ── Rebuild the 170-player common set ────────────────────────────────────────
 def load_sheet(sheet, col_names):

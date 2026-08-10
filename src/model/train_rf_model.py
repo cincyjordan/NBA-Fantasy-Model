@@ -30,6 +30,8 @@ from sklearn.model_selection import KFold, cross_validate
 
 from build_modeling_dataset import FEATURE_COLS, TARGET_COLS
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
 GAMES_PLAYED_USE_PRIOR_RESIDUAL = os.environ.get("GP_PRIOR_RESIDUAL", "1").lower() not in (
     "0",
     "false",
@@ -201,8 +203,7 @@ def predict_from_file(
 
 
 def parse_args() -> argparse.Namespace:
-    root = Path(__file__).resolve().parents[2]
-    default_processed = root / "data" / "processed"
+    default_processed = REPO_ROOT / "data" / "processed"
     default_pred = default_processed / "rf_model_predictions_2024.csv"
     default_predict_input = default_processed / "modeling_predict_2024.csv"
 
@@ -222,7 +223,7 @@ def parse_args() -> argparse.Namespace:
         "--model-dir",
         type=Path,
         default=None,
-        help="Where rf_*.joblib live (default: <processed-dir>/model)",
+        help="Where rf_*.joblib live (default: <repo>/models)",
     )
     p.add_argument(
         "--predict-input",
@@ -243,7 +244,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     processed_dir = args.processed_dir.resolve()
-    model_dir = (args.model_dir or (processed_dir / "model")).resolve()
+    model_dir = (args.model_dir or (REPO_ROOT / "models")).resolve()
     predict_input = (args.predict_input or (processed_dir / "modeling_predict_2024.csv")).resolve()
     pred_path = (args.output or (processed_dir / "rf_model_predictions_2024.csv")).resolve()
 
@@ -288,7 +289,8 @@ def main() -> None:
         "predictions_file": str(pred_path),
         "legacy_predictions_file": str(legacy_path),
     }
-    report_path = processed_dir / "rf_training_report.json"
+    report_path = REPO_ROOT / "reports" / "rf_training_report.json"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     print(f"Saved predictions: {pred_path} ({len(pred_df)} players)")

@@ -16,7 +16,7 @@ from sklearn.metrics import r2_score
 
 ROOT      = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
-XLSX      = PROCESSED / "Draft_Projection_Accuracy.xlsx"
+XLSX      = ROOT / "data" / "benchmarks" / "Draft_Projection_Accuracy.xlsx"
 
 sys.path.insert(0, str(ROOT / "src" / "model"))
 from build_modeling_dataset import LAG_COLS, FOPC_FEATURE_COLS
