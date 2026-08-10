@@ -15,9 +15,8 @@ from pathlib import Path
 import pandas as pd
 
 _REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(_REPO / "src" / "data"))
 
-from beat_writer_scraper import (  # noqa: E402
+from nbafantasy.collect.beat_writer.scraper import (  # noqa: E402
     _collect_author_page_links,
     _collect_cdx_author_links,
     _collect_nbc_regional_links,
@@ -29,7 +28,7 @@ from beat_writer_scraper import (  # noqa: E402
     build_writer_season_gap_report,
     ensure_http_tls,
 )
-from beat_writer_sources import BEAT_WRITER_SOURCES  # noqa: E402
+from nbafantasy.collect.beat_writer.sources import BEAT_WRITER_SOURCES  # noqa: E402
 
 
 def _stage_counts(source: dict, season: int) -> dict:

@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nbafantasy"
+version = "0.1.0"
+description = "Fantasy-Objective Production Context (FOPC) draft-rank projection model for the NBA"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Jordan Johnson" }]
+
+# Curated runtime set. Exact versions of the full environment are in
+# requirements.lock (pip freeze of the venv the paper's numbers came from).
+dependencies = [
+    "pandas>=2.3,<3",
+    "numpy>=2.0,<3",
+    "scikit-learn>=1.8,<2",
+    "xgboost>=3.2,<4",
+    "joblib>=1.5",
+    "openpyxl>=3.1",       # reads data/benchmarks/Draft_Projection_Accuracy.xlsx
+    "requests>=2.32",
+    "nba_api>=1.11",
+]
+
+[project.optional-dependencies]
+# Beat-writer scraping. Descoped by PRD-5, so it is no longer part of the
+# default install; the code stays runnable for reproducibility.
+scraping = [
+    "beautifulsoup4>=4.14",
+    "lxml>=4.9",
+    "playwright>=1.58",
+    "playwright-stealth>=2.0",
+    "cloudscraper>=1.2",
+    "newspaper3k>=0.2",
+    "browser-cookie3>=0.20",
+]
+# Diagnostics and paper generation, not needed to reproduce the headline number.
+analysis = [
+    "shap>=0.51",
+    "lightgbm>=4.6",
+    "lifelines>=0.30",
+    "python-docx>=1.2",
+    "tqdm>=4.67",
+    "nbainjuries>=1.1",
+]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["nbafantasy*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

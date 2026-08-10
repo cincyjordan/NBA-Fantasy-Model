@@ -305,7 +305,7 @@ body(doc,
 h3(doc, "2.3.4 Pipeline Execution Order")
 body(doc,
     "The canonical pipeline order is: Injury FOPC -> Age FOPC -> Role FOPC -> "
-    "build_modeling_dataset.py. Injury signals are applied first because they can override "
+    "nbafantasy.modeling.build_dataset. Injury signals are applied first because they can override "
     "or amplify role and age adjustments.")
 
 h2(doc, "2.4 Modeling Architecture")
@@ -492,7 +492,7 @@ body(doc,
 body(doc,
     "Note: this ablation's full configuration scores 51.97 vs. the production RF file's "
     "51.76. The 0.21-point gap reflects minor differences between this controlled ablation "
-    "script and the production training pipeline (train_rf_model.py). The directional "
+    "script and the production training pipeline (nbafantasy.modeling.train_rf). The directional "
     "findings hold across both.")
 
 h2(doc, "3.5 GP Residual Head Study")

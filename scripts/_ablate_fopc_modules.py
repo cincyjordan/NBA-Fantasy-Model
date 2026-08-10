@@ -18,8 +18,7 @@ ROOT      = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
 XLSX      = ROOT / "data" / "benchmarks" / "Draft_Projection_Accuracy.xlsx"
 
-sys.path.insert(0, str(ROOT / "src" / "model"))
-from build_modeling_dataset import LAG_COLS, FOPC_FEATURE_COLS
+from nbafantasy.modeling.build_dataset import LAG_COLS, FOPC_FEATURE_COLS
 
 # ── Feature group definitions ─────────────────────────────────────────────────
 INJURY_COLS  = ["injury_production_delta", "injury_minutes_delta",

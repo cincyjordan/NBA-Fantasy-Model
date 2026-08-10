@@ -5,7 +5,7 @@ Show per-event injury FOPC audit rows for a player (notes, surgery, risk level, 
 Modeling uses *aggregated* injury_* columns; this script reads event-level files:
   data/processed/injury_fopc_events_{injury_year}.csv
 
-Mapping (same as build_modeling_dataset.py):
+Mapping (same as nbafantasy.modeling.build_dataset):
   target_season 2023 in modeling_training_data -> injury_year 2022 -> injury_fopc_events_2022.csv
 
 Examples:
@@ -31,7 +31,7 @@ def _load_events(injury_year: int) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(
             f"Missing {path}. Run:\n"
-            f"  python src/features/injury_fopc_rules.py data/external/nba_injuries_2018_2023.csv {injury_year}"
+            f"  python -m nbafantasy.features.injury_fopc_rules data/external/nba_injuries_2018_2023.csv {injury_year}"
         )
     return pd.read_csv(path)
 

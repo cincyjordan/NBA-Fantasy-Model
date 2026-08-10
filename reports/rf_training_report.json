@@ -38,11 +38,11 @@
     "minutes_per_game": {
       "r2": 0.9536522787564585,
       "mae": 1.203428404648864,
-      "rmse": 1.6094863422732952
+      "rmse": 1.609486342273295
     },
     "fantasy_pts_per_minute": {
       "r2": 0.965406574925229,
-      "mae": 0.03346017050195618,
+      "mae": 0.033460170501956175,
       "rmse": 0.04532792255957665
     }
   },
@@ -55,15 +55,15 @@
     },
     "minutes_per_game": {
       "cv_mae_mean": 3.3140197940403953,
-      "cv_mae_std": 0.2788454253458483,
+      "cv_mae_std": 0.27884542534584805,
       "cv_r2_mean": 0.6487432499018791,
-      "cv_r2_std": 0.058826118498171265
+      "cv_r2_std": 0.05882611849817129
     },
     "fantasy_pts_per_minute": {
       "cv_mae_mean": 0.09123556909299409,
-      "cv_mae_std": 0.005430926228182128,
+      "cv_mae_std": 0.005430926228182123,
       "cv_r2_mean": 0.7450592401023485,
-      "cv_r2_std": 0.04698712508267679
+      "cv_r2_std": 0.04698712508267669
     }
   },
   "predictions_file": "C:\\Users\\cincy\\Documents\\nba_fantasy_model\\data\\processed\\rf_model_predictions_2024.csv",

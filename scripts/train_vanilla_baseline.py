@@ -170,7 +170,7 @@ def main():
 
     missing = [c for c in VANILLA_FEATURES if c not in train_df.columns]
     if missing:
-        sys.exit(f"Missing columns in training data: {missing}. Re-run build_modeling_dataset.py.")
+        sys.exit(f"Missing columns in training data: {missing}. Re-run `nbafantasy build-dataset`.")
 
     common, actual_ranks = load_common_set()
     print(f"Common player set: {len(common)} players\n")

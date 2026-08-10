@@ -2,15 +2,14 @@ import sys
 from datetime import date
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "data"))
 
-from beat_writer_scraper import (
+from nbafantasy.collect.beat_writer.scraper import (
     _author_matches_source,
     _viewlift_article_meta,
     _viewlift_search,
     ensure_http_tls,
 )
-from beat_writer_sources import BEAT_WRITER_SOURCES
+from nbafantasy.collect.beat_writer.sources import BEAT_WRITER_SOURCES
 
 ensure_http_tls(insecure_requested=True)
 src = next(s for s in BEAT_WRITER_SOURCES if s["writer"] == "KC Johnson")

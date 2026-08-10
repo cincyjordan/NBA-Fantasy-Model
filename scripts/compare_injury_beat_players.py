@@ -8,8 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src" / "features"))
-from injury_fopc_rules import (  # noqa: E402
+from nbafantasy.features.injury_fopc_rules import (  # noqa: E402
     _normalize_player_name,
     filter_for_preseason_prediction,
     load_injury_facts,

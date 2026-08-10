@@ -3,10 +3,9 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "data"))
-import beat_writer_scraper as bws  # noqa: E402
-from beat_writer_scraper import _extract_links_from_html, configure_playwright, ensure_http_tls  # noqa: E402
-from beat_writer_sources import BEAT_WRITER_SOURCES  # noqa: E402
+import nbafantasy.collect.beat_writer.scraper as bws  # noqa: E402
+from nbafantasy.collect.beat_writer.scraper import _extract_links_from_html, configure_playwright, ensure_http_tls  # noqa: E402
+from nbafantasy.collect.beat_writer.sources import BEAT_WRITER_SOURCES  # noqa: E402
 
 HREF_RE = re.compile(r"""href=["']([^"']+)["']""", re.I)
 

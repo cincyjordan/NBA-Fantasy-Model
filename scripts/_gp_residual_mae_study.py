@@ -11,10 +11,9 @@ from sklearn.metrics import mean_absolute_error, r2_score
 from xgboost import XGBRegressor
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src" / "model"))
 
-from build_modeling_dataset import MODEL_FEATURE_COLS, TARGET_COLS  # noqa: E402
-from train_xgb_model import (  # noqa: E402
+from nbafantasy.modeling.build_dataset import MODEL_FEATURE_COLS, TARGET_COLS  # noqa: E402
+from nbafantasy.modeling.train_xgb import (  # noqa: E402
     GP_COL,
     GP_PRIOR_COL,
     SEASON_COL,

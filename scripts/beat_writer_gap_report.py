@@ -3,7 +3,7 @@ Report writer×season jobs with zero articles in the output CSV.
 
 Use this to find Forsberg-style gaps without collecting failed URLs manually.
 Then retry with:
-  python src/data/beat_writer_scraper.py --from-gaps data/processed/beat_writer_gaps_2023.csv --seasons 2023
+  python -m nbafantasy.collect.beat_writer.scraper --from-gaps data/processed/beat_writer_gaps_2023.csv --seasons 2023
 """
 
 from __future__ import annotations
@@ -15,9 +15,8 @@ from pathlib import Path
 import pandas as pd
 
 _REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(_REPO / "src" / "data"))
 
-from beat_writer_scraper import build_writer_season_gap_report  # noqa: E402
+from nbafantasy.collect.beat_writer.scraper import build_writer_season_gap_report  # noqa: E402
 
 
 def main() -> None:

@@ -15,10 +15,9 @@ from pathlib import Path
 import pandas as pd
 
 _REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(_REPO / "src" / "data"))
 
-from beat_writer_scraper import build_writer_season_gap_report  # noqa: E402
-from beat_writer_sources import BEAT_WRITER_SOURCES  # noqa: E402
+from nbafantasy.collect.beat_writer.scraper import build_writer_season_gap_report  # noqa: E402
+from nbafantasy.collect.beat_writer.sources import BEAT_WRITER_SOURCES  # noqa: E402
 
 DIAG_PATH = _REPO / "data/processed/beat_writer_zero_diagnosis_quick.csv"
 
@@ -90,7 +89,7 @@ def main() -> None:
     zeros["retry_tier"] = tiers
     zeros["fix_note"] = notes
     zeros["retry_command"] = (
-        "python src/data/beat_writer_scraper.py --ssl-insecure --fast-discovery "
+        "python -m nbafantasy.collect.beat_writer.scraper --ssl-insecure --fast-discovery "
         f'--writer "{zeros["writer"]}" --seasons {args.seasons[0]} '
         f"--output {args.articles_csv}"
     )
@@ -104,7 +103,7 @@ def main() -> None:
     print(zeros["retry_tier"].value_counts().to_string())
     print("\nRun ALL zeros fast (stop your slow full scrape first):")
     print(
-        f"  python src/data/beat_writer_scraper.py --ssl-insecure --fast-discovery "
+        f"  python -m nbafantasy.collect.beat_writer.scraper --ssl-insecure --fast-discovery "
         f"--from-gaps data/processed/beat_writer_gaps_{args.seasons[0]}_{args.seasons[0]}.csv "
         f"--seasons {args.seasons[0]} --output {args.articles_csv}"
     )

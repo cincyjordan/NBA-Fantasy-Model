@@ -22,9 +22,8 @@ ROOT      = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
 XLSX      = ROOT / "data" / "benchmarks" / "Draft_Projection_Accuracy.xlsx"
 
-sys.path.insert(0, str(ROOT / "src" / "model"))
-from build_modeling_dataset import LAG_COLS, FOPC_FEATURE_COLS
-from injury_fopc_postprocess import apply_injury_fopc_to_predictions
+from nbafantasy.modeling.build_dataset import LAG_COLS, FOPC_FEATURE_COLS
+from nbafantasy.modeling.posthoc import apply_injury_fopc_to_predictions
 
 TARGET_COLS  = ["games_played", "minutes_per_game", "fantasy_pts_per_minute"]
 GP_PRIOR_COL = "gp_prior_blended"

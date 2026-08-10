@@ -18,7 +18,7 @@ ROOT      = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
 XLSX      = ROOT / "data" / "benchmarks" / "Draft_Projection_Accuracy.xlsx"
 
-from build_modeling_dataset import LAG_COLS, FOPC_FEATURE_COLS
+from nbafantasy.modeling.build_dataset import LAG_COLS, FOPC_FEATURE_COLS
 FULL_FEATURES = LAG_COLS + FOPC_FEATURE_COLS
 TARGET_COLS   = ["games_played", "minutes_per_game", "fantasy_pts_per_minute"]
 GP_PRIOR_COL  = "gp_prior_blended"
@@ -83,7 +83,6 @@ def run(label, model_factory, use_residual, train_df, predict_df, common, actual
 
 def main():
     import sys
-    sys.path.insert(0, str(ROOT / "src" / "model"))
 
     train_df   = pd.read_csv(PROCESSED / "modeling_training_data.csv")
     predict_df = pd.read_csv(PROCESSED / "modeling_predict_2024.csv")

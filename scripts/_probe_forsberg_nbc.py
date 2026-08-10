@@ -2,8 +2,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "data"))
-from beat_writer_scraper import _fetch_html, _viewlift_config, ensure_http_tls
+from nbafantasy.collect.beat_writer.scraper import _fetch_html, _viewlift_config, ensure_http_tls
 
 ensure_http_tls(insecure_requested=True)
 for label, url in [

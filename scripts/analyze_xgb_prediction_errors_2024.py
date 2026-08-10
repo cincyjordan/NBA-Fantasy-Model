@@ -3,7 +3,7 @@
 Compare XGBoost 2024 prediction targets to realized season totals.
 
 Actuals convention in this repo: ``data/processed/season_level_dataset_{Y}.csv`` produced by
-``src/features/aggregate_season_level.py`` from ``game_level_dataset_{Y}.csv``, where ``Y``
+``nbafantasy.features.aggregate_season_level`` from ``game_level_dataset_{Y}.csv``, where ``Y``
 is the season file suffix (e.g. ``2024`` for 2023-24 aggregated into ``season_level_dataset_2024.csv``).
 
 Alternatively pass ``--actuals`` to any CSV containing at least PLAYER_ID plus:
@@ -205,7 +205,7 @@ def main() -> None:
     if not actuals_path.exists():
         raise SystemExit(
             f"Actuals file not found: {actuals_path}\n"
-            "  Build it from game logs: run src/features/aggregate_season_level.py after placing "
+            "  Build it from game logs: run nbafantasy.features.aggregate_season_level after placing "
             f"game_level_dataset_{args.season_suffix}.csv in data/processed, or pass --actuals."
         )
 
