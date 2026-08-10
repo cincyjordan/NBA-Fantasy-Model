@@ -29,6 +29,15 @@ models/
 !models/.gitkeep
 !models/README.md
 
+# Claude Code / project-local configuration
+.claude/
+
+# Project documentation (kept locally, not in repo)
+docs/
+paper/
+verification/
+reports/
+
 # OS junk
 Thumbs.db
 .DS_Store
