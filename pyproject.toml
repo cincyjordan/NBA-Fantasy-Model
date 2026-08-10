@@ -46,6 +46,9 @@ analysis = [
 ]
 dev = ["pytest>=8.0"]
 
+[project.scripts]
+nbafantasy = "nbafantasy.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["nbafantasy*"]
