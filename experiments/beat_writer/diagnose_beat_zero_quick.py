@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-_REPO = Path(__file__).resolve().parents[1]
+from nbafantasy.paths import REPO_ROOT as _REPO
 
 from nbafantasy.collect.beat_writer.scraper import (  # noqa: E402
     _collect_author_page_links,

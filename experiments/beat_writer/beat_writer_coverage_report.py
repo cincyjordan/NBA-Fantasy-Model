@@ -14,7 +14,7 @@ import argparse
 import sys
 from pathlib import Path
 
-_REPO = Path(__file__).resolve().parents[1]
+from nbafantasy.paths import REPO_ROOT as _REPO
 
 from nbafantasy.collect.beat_writer.scraper import build_coverage_report, ensure_http_tls  # noqa: E402
 

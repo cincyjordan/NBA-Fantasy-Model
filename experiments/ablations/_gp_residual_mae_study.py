@@ -10,7 +10,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error, r2_score
 from xgboost import XGBRegressor
 
-ROOT = Path(__file__).resolve().parents[1]
+from nbafantasy.paths import REPO_ROOT as ROOT
 
 from nbafantasy.modeling.build_dataset import MODEL_FEATURE_COLS, TARGET_COLS  # noqa: E402
 from nbafantasy.modeling.train_xgb import (  # noqa: E402

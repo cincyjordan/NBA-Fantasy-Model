@@ -40,7 +40,7 @@ from sklearn.model_selection import KFold
 from xgboost import XGBRegressor
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
-ROOT = Path(__file__).resolve().parents[1]
+from nbafantasy.paths import REPO_ROOT as ROOT
 PROCESSED = ROOT / "data" / "processed"
 XLSX = ROOT / "data" / "benchmarks" / "Draft_Projection_Accuracy.xlsx"
 

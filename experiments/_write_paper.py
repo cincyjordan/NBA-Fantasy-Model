@@ -7,8 +7,10 @@ from docx import Document
 from docx.shared import Pt
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT  = ROOT / "FOPC_Research_Paper_Core_Sections.docx"
+from nbafantasy.paths import REPO_ROOT as ROOT
+
+# the paper drafts moved to docs/paper/ in PRD-0 FR-5
+OUT  = ROOT / "docs" / "paper" / "FOPC_Research_Paper_Core_Sections.docx"
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 def h1(doc, text):

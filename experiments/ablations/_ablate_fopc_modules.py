@@ -14,7 +14,7 @@ from pathlib import Path
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import r2_score
 
-ROOT      = Path(__file__).resolve().parents[1]
+from nbafantasy.paths import REPO_ROOT as ROOT
 PROCESSED = ROOT / "data" / "processed"
 XLSX      = ROOT / "data" / "benchmarks" / "Draft_Projection_Accuracy.xlsx"
 

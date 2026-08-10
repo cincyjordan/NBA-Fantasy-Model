@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+from nbafantasy.paths import REPO_ROOT as ROOT
 from nbafantasy.features.injury_fopc_rules import (  # noqa: E402
     _normalize_player_name,
     filter_for_preseason_prediction,

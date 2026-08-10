@@ -2,7 +2,7 @@ import pandas as pd
 import sys, io
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
-XLSX = 'data/benchmarks/Draft_Projection_Accuracy.xlsx'
+from nbafantasy.paths import BENCHMARK_XLSX as XLSX, DATA_PROCESSED
 
 def load_sheet(sheet, col_names):
     raw = pd.read_excel(XLSX, sheet_name=sheet, header=None, skiprows=2)
@@ -19,13 +19,13 @@ common = set(old_df['Player']) & set(fopc_df['Player']) & set(xgbv2_matched['Pla
 actual_ranks = old_df.set_index('Player')['Actual_Rank'].to_dict()
 
 # ── Check the NEW file ────────────────────────────────────────────────────────
-new_df = pd.read_csv('data/processed/xgb_model_predictions_2024-NEW.csv')
+new_df = pd.read_csv(DATA_PROCESSED / 'xgb_model_predictions_2024-NEW.csv')
 print('NEW file — injury_posthoc_applied:',
       new_df['injury_posthoc_applied'].value_counts().to_dict() if 'injury_posthoc_applied' in new_df.columns else 'column not present')
 print()
 
 # ── Canonical: with vs without posthoc ───────────────────────────────────────
-canon = pd.read_csv('data/processed/xgb_model_predictions_2024.csv')
+canon = pd.read_csv(DATA_PROCESSED / 'xgb_model_predictions_2024.csv')
 canon['PLAYER_NAME'] = canon['PLAYER_NAME'].str.strip()
 print('Canonical — injury_posthoc_applied:', canon['injury_posthoc_applied'].value_counts().to_dict())
 

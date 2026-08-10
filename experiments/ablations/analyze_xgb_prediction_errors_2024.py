@@ -44,7 +44,9 @@ REQUIRED_PRED_COLS = [
 
 
 def _repo_root() -> Path:
-    return Path(__file__).resolve().parents[1]
+    from nbafantasy.paths import REPO_ROOT
+
+    return REPO_ROOT
 
 
 def _configure_stdio_utf8() -> None:
